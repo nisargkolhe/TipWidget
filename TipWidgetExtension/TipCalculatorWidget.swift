@@ -274,15 +274,16 @@ struct InteractiveTipWidgetView: View {
   var entry: TipWidgetEntry
 
   var body: some View {
-    VStack(spacing: 8) {
+    VStack(spacing: 6) {
       // Bill + Tip = Total Display
       calculationDisplayView
 
       // Tip Selection
       tipSelectionView
 
-      // Numpad
+      // Numpad - expands to fill remaining space
       numpadView
+        .frame(maxHeight: .infinity)
     }
   }
 
@@ -378,34 +379,37 @@ struct InteractiveTipWidgetView: View {
         numpadButton(digit: "2")
         numpadButton(digit: "3")
       }
+      .frame(maxHeight: .infinity)
       // Row 2: 4, 5, 6
       HStack(spacing: 4) {
         numpadButton(digit: "4")
         numpadButton(digit: "5")
         numpadButton(digit: "6")
       }
+      .frame(maxHeight: .infinity)
       // Row 3: 7, 8, 9
       HStack(spacing: 4) {
         numpadButton(digit: "7")
         numpadButton(digit: "8")
         numpadButton(digit: "9")
       }
+      .frame(maxHeight: .infinity)
       // Row 4: ., 0, backspace
       HStack(spacing: 4) {
         decimalButton
         numpadButton(digit: "0")
         backspaceButton
       }
+      .frame(maxHeight: .infinity)
     }
   }
 
   private func numpadButton(digit: String) -> some View {
     Button(intent: AppendDigitIntent(digit: digit)) {
       Text(digit)
-        .font(.title3)
+        .font(.title2)
         .fontWeight(.semibold)
-        .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.primary.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
@@ -415,10 +419,9 @@ struct InteractiveTipWidgetView: View {
   private var decimalButton: some View {
     Button(intent: AppendDecimalIntent()) {
       Text(".")
-        .font(.title2)
+        .font(.title)
         .fontWeight(.bold)
-        .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.primary.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
@@ -428,9 +431,8 @@ struct InteractiveTipWidgetView: View {
   private var backspaceButton: some View {
     Button(intent: DeleteDigitIntent()) {
       Image(systemName: "delete.left.fill")
-        .font(.body)
-        .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .font(.title3)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.orange.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
