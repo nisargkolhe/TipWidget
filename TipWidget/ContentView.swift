@@ -9,412 +9,363 @@ import SwiftUI
 import WidgetKit
 
 struct ContentView: View {
-    @State private var billAmountText: String = ""
-    @State private var selectedTipPercentage: Int = 18
-    @State private var splitCount: Int = 1
-    @FocusState private var isInputFocused: Bool
+  @State private var billAmountString: String = ""
+  @State private var tipPercentage: Double = 18
+  @State private var customTipAmount: String = ""
+  @State private var useCustomTipAmount: Bool = false
+  @FocusState private var isCustomTipFocused: Bool
 
-    private var billAmount: Double {
-        Double(billAmountText.filter { $0.isNumber || $0 == "." }) ?? 0
+  private var billAmount: Double {
+    Double(billAmountString) ?? 0
+  }
+
+  private var displayBillAmount: String {
+    billAmountString.isEmpty ? "0" : billAmountString
+  }
+
+  private var tipAmount: Double {
+    if useCustomTipAmount {
+      return Double(customTipAmount.filter { $0.isNumber || $0 == "." }) ?? 0
     }
+    return billAmount * (tipPercentage / 100.0)
+  }
 
-    private var calculation: TipCalculation {
-        TipCalculation(
-            billAmount: billAmount,
-            tipPercentage: selectedTipPercentage,
-            splitCount: splitCount
-        )
+  private var totalAmount: Double {
+    billAmount + tipAmount
+  }
+
+  var body: some View {
+    ZStack {
+      // Background gradient
+      LinearGradient(
+        colors: [
+          Color(red: 0.08, green: 0.08, blue: 0.14),
+          Color(red: 0.04, green: 0.04, blue: 0.10),
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+      )
+      .ignoresSafeArea()
+
+      // Decorative blur circles
+      Circle()
+        .fill(Color.green.opacity(0.15))
+        .frame(width: 300, height: 300)
+        .blur(radius: 100)
+        .offset(x: -100, y: -300)
+
+      Circle()
+        .fill(Color.blue.opacity(0.1))
+        .frame(width: 250, height: 250)
+        .blur(radius: 80)
+        .offset(x: 150, y: 200)
+
+      VStack(spacing: 16) {
+        // Header
+//        Text("Tip Calculator")
+//          .font(.system(size: 28, weight: .bold, design: .rounded))
+//          .foregroundStyle(.white)
+//          .padding(.top, 8)
+
+        // MARK: - Calculation Display (Widget Style)
+        calculationDisplayCard
+
+        // MARK: - Tip Control
+        tipControlCard
+
+        // MARK: - Numpad
+        numpadView
+          .padding(.top, 8)
+
+        Spacer(minLength: 0)
+      }
+      .padding(.horizontal, 16)
+      .padding(.bottom, 16)
     }
+    .onTapGesture {
+      isCustomTipFocused = false
+    }
+    .onChange(of: billAmount) { _, _ in saveToSharedData() }
+    .onChange(of: tipPercentage) { _, _ in saveToSharedData() }
+    .onChange(of: useCustomTipAmount) { _, isCustom in
+      if isCustom {
+        isCustomTipFocused = true
+      }
+    }
+  }
 
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                // Background gradient
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.1, green: 0.1, blue: 0.2),
-                        Color(red: 0.05, green: 0.05, blue: 0.15)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+  // MARK: - Calculation Display (Vertical Receipt Style)
+  private var calculationDisplayCard: some View {
+    VStack(spacing: 0) {
+      // Bill row
+      HStack {
+        Spacer()
+        Text("$\(displayBillAmount)")
+          .font(.system(size: 32, weight: .bold, design: .monospaced))
+          .foregroundStyle(.white)
+        Text("Bill")
+          .font(.system(size: 14, weight: .medium))
+          .foregroundStyle(.white.opacity(0.5))
+          .frame(width: 50, alignment: .leading)
+          .padding(.leading, 12)
+      }
+      .padding(.vertical, 8)
 
-                // Decorative blur circles
-                Circle()
-                    .fill(Color.blue.opacity(0.3))
-                    .frame(width: 300, height: 300)
-                    .blur(radius: 100)
-                    .offset(x: -100, y: -200)
+      // Tip row
+      HStack {
+        Spacer()
+        Text("+")
+          .font(.system(size: 32, weight: .bold, design: .monospaced))
+          .foregroundStyle(.white.opacity(0.4))
+        Text(tipAmount.asCurrencyCompact)
+          .font(.system(size: 32, weight: .bold, design: .monospaced))
+          .foregroundStyle(.green)
+        Text("Tip")
+          .font(.system(size: 14, weight: .medium))
+          .foregroundStyle(.white.opacity(0.5))
+          .frame(width: 50, alignment: .leading)
+          .padding(.leading, 12)
+      }
+      .padding(.vertical, 8)
 
-                Circle()
-                    .fill(Color.purple.opacity(0.3))
-                    .frame(width: 250, height: 250)
-                    .blur(radius: 80)
-                    .offset(x: 150, y: 100)
+      // Divider line
+      Rectangle()
+        .fill(.white.opacity(0.2))
+        .frame(height: 2)
+        .padding(.vertical, 12)
 
-                Circle()
-                    .fill(Color.teal.opacity(0.2))
-                    .frame(width: 200, height: 200)
-                    .blur(radius: 60)
-                    .offset(x: -50, y: 300)
+      // Total row
+      HStack {
+        Spacer()
+        Text(totalAmount.asCurrencyCompact)
+          .font(.system(size: 44, weight: .heavy, design: .monospaced))
+          .foregroundStyle(.white)
+          .minimumScaleFactor(0.6)
+          .lineLimit(1)
+        Text("Total")
+          .font(.system(size: 14, weight: .semibold))
+          .foregroundStyle(.white.opacity(0.6))
+          .frame(width: 50, alignment: .leading)
+          .padding(.leading, 12)
+      }
+      .padding(.vertical, 8)
+    }
+    .padding(.horizontal, 20)
+    .padding(.vertical, 16)
+    .background {
+      RoundedRectangle(cornerRadius: 20, style: .continuous)
+        .fill(Color.white.opacity(0.06))
+        .overlay {
+          RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(.white.opacity(0.1), lineWidth: 1)
+        }
+    }
+  }
 
-                ScrollView {
-                    VStack(spacing: 24) {
-                        // Header
-                        Text("Tip Calculator")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.top, 20)
+  // MARK: - Tip Control Card
+  private var tipControlCard: some View {
+    VStack(spacing: 14) {
+      // Toggle between percentage and custom amount
+      Picker("", selection: $useCustomTipAmount) {
+        Text("Percentage").tag(false)
+        Text("Custom $").tag(true)
+      }
+      .pickerStyle(.segmented)
 
-                        // MARK: - Bill Amount Input (HUGE)
-                        billInputCard
+      if useCustomTipAmount {
+        // Custom tip amount input
+        HStack(spacing: 6) {
+          Text("$")
+            .font(.system(size: 36, weight: .bold, design: .rounded))
+            .foregroundStyle(.green)
 
-                        // MARK: - Live Tip Previews
-                        tipPreviewsCard
+          TextField("0", text: $customTipAmount)
+            .font(.system(size: 44, weight: .bold, design: .rounded))
+            .foregroundStyle(.green)
+            .keyboardType(.decimalPad)
+            .focused($isCustomTipFocused)
+            .minimumScaleFactor(0.5)
+        }
+        .frame(height: 60)
+      } else {
+        // Percentage display and slider
+        HStack(spacing: 0) {
+          // Slider
+          Slider(value: $tipPercentage, in: 0...30, step: 1)
+            .tint(.green)
 
-                        // MARK: - Split Bill Section
-                        splitBillCard
+          // Percentage display
+          Text("\(Int(tipPercentage))%")
+            .font(.system(size: 28, weight: .bold, design: .rounded))
+            .foregroundStyle(.green)
+            .frame(width: 70, alignment: .trailing)
+            .contentTransition(.numericText())
+        }
 
-                        // MARK: - Total Summary
-                        totalSummaryCard
-
-                        Spacer(minLength: 100)
-                    }
-                    .padding(.horizontal, 20)
+        // Quick presets
+        HStack(spacing: 8) {
+          ForEach([10, 15, 18, 20, 25], id: \.self) { percent in
+            Button {
+              withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                tipPercentage = Double(percent)
+              }
+            } label: {
+              Text("\(percent)%")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(Int(tipPercentage) == percent ? .white : .white.opacity(0.7))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background {
+                  RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Int(tipPercentage) == percent ? Color.green : Color.white.opacity(0.1))
                 }
             }
+            .buttonStyle(.plain)
+          }
         }
-        .onTapGesture {
-            isInputFocused = false
-        }
-        .onChange(of: billAmount) { _, newValue in
-            saveToSharedData()
-        }
-        .onChange(of: selectedTipPercentage) { _, newValue in
-            saveToSharedData()
-        }
-        .onChange(of: splitCount) { _, newValue in
-            saveToSharedData()
+      }
+    }
+    .padding(16)
+    .background {
+      RoundedRectangle(cornerRadius: 16, style: .continuous)
+        .fill(Color.white.opacity(0.06))
+        .overlay {
+          RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .stroke(.white.opacity(0.1), lineWidth: 1)
         }
     }
+  }
 
-    // MARK: - Bill Input Card
-    private var billInputCard: some View {
-        VStack(spacing: 16) {
-            Text("Bill Amount")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.white.opacity(0.7))
+  // MARK: - Numpad
+  private var numpadView: some View {
+    VStack(spacing: 8) {
+      HStack(spacing: 8) {
+        numpadButton("1")
+        numpadButton("2")
+        numpadButton("3")
+      }
+      HStack(spacing: 8) {
+        numpadButton("4")
+        numpadButton("5")
+        numpadButton("6")
+      }
+      HStack(spacing: 8) {
+        numpadButton("7")
+        numpadButton("8")
+        numpadButton("9")
+      }
+      HStack(spacing: 8) {
+        decimalButton
+        numpadButton("0")
+        backspaceButton
+      }
+    }
+  }
 
-            HStack(alignment: .center, spacing: 4) {
-                Text("$")
-                    .font(.system(size: 56, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-
-                TextField("0", text: $billAmountText)
-                    .font(.system(size: 72, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.center)
-                    .focused($isInputFocused)
-                    .minimumScaleFactor(0.5)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 32)
-        }
-        .padding(24)
+  private func numpadButton(_ digit: String) -> some View {
+    Button {
+      appendDigit(digit)
+    } label: {
+      Text(digit)
+        .font(.system(size: 28, weight: .semibold, design: .rounded))
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .stroke(
-                            LinearGradient(
-                                colors: [.white.opacity(0.3), .white.opacity(0.1)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                }
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.white.opacity(0.1))
         }
-        .glassBackgroundEffect()
     }
+    .buttonStyle(.plain)
+    .frame(height: 56)
+  }
 
-    // MARK: - Tip Previews Card
-    private var tipPreviewsCard: some View {
-        VStack(spacing: 16) {
-            Text("Select Tip")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.white.opacity(0.7))
-
-            HStack(spacing: 12) {
-                ForEach(tipPresets) { preset in
-                    TipPresetButton(
-                        preset: preset,
-                        tipAmount: billAmount * preset.decimal,
-                        isSelected: selectedTipPercentage == preset.percentage,
-                        action: {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                selectedTipPercentage = preset.percentage
-                            }
-                        }
-                    )
-                }
-            }
-        }
-        .padding(24)
+  private var decimalButton: some View {
+    Button {
+      appendDecimal()
+    } label: {
+      Text(".")
+        .font(.system(size: 32, weight: .bold, design: .rounded))
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(
-                            LinearGradient(
-                                colors: [.white.opacity(0.2), .white.opacity(0.05)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                }
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.white.opacity(0.1))
         }
-        .glassBackgroundEffect()
     }
+    .buttonStyle(.plain)
+    .frame(height: 56)
+  }
 
-    // MARK: - Split Bill Card
-    private var splitBillCard: some View {
-        VStack(spacing: 16) {
-            Text("Split Bill")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.white.opacity(0.7))
-
-            HStack(spacing: 24) {
-                // Decrease button
-                Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        if splitCount > 1 {
-                            splitCount -= 1
-                        }
-                    }
-                } label: {
-                    Image(systemName: "minus")
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 60, height: 60)
-                        .background {
-                            Circle()
-                                .fill(.ultraThinMaterial)
-                                .overlay {
-                                    Circle()
-                                        .stroke(.white.opacity(0.2), lineWidth: 1)
-                                }
-                        }
-                }
-                .disabled(splitCount <= 1)
-                .opacity(splitCount <= 1 ? 0.5 : 1)
-
-                // Person count
-                VStack(spacing: 4) {
-                    Text("\(splitCount)")
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .contentTransition(.numericText())
-
-                    Text(splitCount == 1 ? "person" : "people")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
-                }
-                .frame(minWidth: 100)
-
-                // Increase button
-                Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        splitCount += 1
-                    }
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 60, height: 60)
-                        .background {
-                            Circle()
-                                .fill(.ultraThinMaterial)
-                                .overlay {
-                                    Circle()
-                                        .stroke(.white.opacity(0.2), lineWidth: 1)
-                                }
-                        }
-                }
-            }
-            .padding(.vertical, 8)
-        }
-        .padding(24)
+  private var backspaceButton: some View {
+    Button {
+      deleteLastDigit()
+    } label: {
+      Image(systemName: "delete.left.fill")
+        .font(.system(size: 22, weight: .medium))
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(
-                            LinearGradient(
-                                colors: [.white.opacity(0.2), .white.opacity(0.05)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                }
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.orange.opacity(0.3))
         }
-        .glassBackgroundEffect()
+    }
+    .buttonStyle(.plain)
+    .frame(height: 56)
+  }
+
+  // MARK: - Numpad Actions
+  private func appendDigit(_ digit: String) {
+    // Limit length
+    if billAmountString.count >= 10 { return }
+
+    // Check decimal places
+    if let decimalIndex = billAmountString.firstIndex(of: ".") {
+      let afterDecimal = billAmountString[billAmountString.index(after: decimalIndex)...]
+      if afterDecimal.count >= 2 { return }
     }
 
-    // MARK: - Total Summary Card
-    private var totalSummaryCard: some View {
-        VStack(spacing: 20) {
-            // Per person (if splitting)
-            if splitCount > 1 {
-                VStack(spacing: 8) {
-                    Text("Per Person")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
+    billAmountString.append(digit)
+  }
 
-                    Text(calculation.perPersonAmount.asCurrency)
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .contentTransition(.numericText())
-
-                    Text("(includes \(calculation.perPersonTip.asCurrency) tip)")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.5))
-                }
-                .padding(.bottom, 8)
-
-                Divider()
-                    .background(.white.opacity(0.2))
-            }
-
-            // Total breakdown
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Tip Amount")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
-                    Text(calculation.tipAmount.asCurrency)
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.green)
-                        .contentTransition(.numericText())
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("Total")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
-                    Text(calculation.totalAmount.asCurrency)
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .contentTransition(.numericText())
-                }
-            }
-        }
-        .padding(28)
-        .background {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.blue.opacity(0.3),
-                            Color.purple.opacity(0.2)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(
-                            LinearGradient(
-                                colors: [.white.opacity(0.4), .white.opacity(0.1)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1.5
-                        )
-                }
-        }
-        .glassBackgroundEffect()
+  private func appendDecimal() {
+    if billAmountString.contains(".") { return }
+    if billAmountString.isEmpty {
+      billAmountString = "0"
     }
+    billAmountString.append(".")
+  }
 
-    // MARK: - Save to Shared Data
-    private func saveToSharedData() {
-        TipDataManager.shared.billAmount = billAmount
-        TipDataManager.shared.selectedTipPercentage = selectedTipPercentage
-        TipDataManager.shared.splitCount = splitCount
-        WidgetCenter.shared.reloadAllTimelines()
+  private func deleteLastDigit() {
+    if !billAmountString.isEmpty {
+      billAmountString.removeLast()
     }
+  }
+
+  // MARK: - Save to Shared Data
+  private func saveToSharedData() {
+    TipDataManager.shared.billAmount = billAmount
+    TipDataManager.shared.selectedTipPercentage = Int(tipPercentage)
+    WidgetCenter.shared.reloadAllTimelines()
+  }
 }
 
-// MARK: - Tip Preset Button
-struct TipPresetButton: View {
-    let preset: TipPreset
-    let tipAmount: Double
-    let isSelected: Bool
-    let action: () -> Void
+// MARK: - Compact Currency Formatter
+extension Double {
+  var asCurrencyCompact: String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.locale = Locale.current
 
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 8) {
-                Text(preset.label)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(isSelected ? .white : .white.opacity(0.8))
-
-                Text(tipAmount.asCurrency)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(isSelected ? .white.opacity(0.9) : .white.opacity(0.5))
-                    .contentTransition(.numericText())
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 20)
-            .background {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(isSelected ?
-                          AnyShapeStyle(LinearGradient(
-                            colors: [Color.blue, Color.purple],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                          )) :
-                          AnyShapeStyle(Color.white.opacity(0.1))
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(
-                                isSelected ? Color.white.opacity(0.4) : Color.white.opacity(0.15),
-                                lineWidth: isSelected ? 2 : 1
-                            )
-                    }
-            }
-            .scaleEffect(isSelected ? 1.02 : 1.0)
-        }
-        .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: isSelected)
+    // Remove decimals for whole numbers
+    if self.truncatingRemainder(dividingBy: 1) == 0 {
+      formatter.minimumFractionDigits = 0
+      formatter.maximumFractionDigits = 0
     }
-}
 
-// MARK: - Glass Background Effect (iOS 26)
-extension View {
-    @ViewBuilder
-    func glassBackgroundEffect() -> some View {
-        // Glass effect will be applied on iOS 26+
-        // For now, the ultraThinMaterial provides a similar glassmorphism look
-        self
-    }
+    return formatter.string(from: NSNumber(value: self)) ?? "$0"
+  }
 }
 
 #Preview {
-    ContentView()
+  ContentView()
 }
