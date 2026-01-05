@@ -396,9 +396,9 @@ struct InteractiveTipWidgetView: View {
         numpadButton(digit: "9")
       }
       .frame(maxHeight: .infinity)
-      // Row 4: ., 0, backspace
+      // Row 4: ./C (context-aware), 0, backspace
       HStack(spacing: 4) {
-        decimalButton
+        decimalOrClearButton
         numpadButton(digit: "0")
         backspaceButton
       }
@@ -418,16 +418,34 @@ struct InteractiveTipWidgetView: View {
     .buttonStyle(.plain)
   }
 
-  private var decimalButton: some View {
-    Button(intent: AppendDecimalIntent()) {
-      Text(".")
-        .font(.title)
-        .fontWeight(.bold)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.primary.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+  // Context-aware button: shows decimal if not yet used, clear if decimal exists
+  @ViewBuilder
+  private var decimalOrClearButton: some View {
+    let hasDecimal = entry.billAmountString.contains(".")
+
+    if hasDecimal {
+      // Show Clear button
+      Button(intent: ClearBillIntent()) {
+        Text("C")
+          .font(.title2)
+          .fontWeight(.semibold)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(Color.red.opacity(0.2))
+          .clipShape(RoundedRectangle(cornerRadius: 8))
+      }
+      .buttonStyle(.plain)
+    } else {
+      // Show Decimal button
+      Button(intent: AppendDecimalIntent()) {
+        Text(".")
+          .font(.title)
+          .fontWeight(.bold)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(Color.primary.opacity(0.1))
+          .clipShape(RoundedRectangle(cornerRadius: 8))
+      }
+      .buttonStyle(.plain)
     }
-    .buttonStyle(.plain)
   }
 
   private var backspaceButton: some View {
