@@ -13,6 +13,45 @@ enum EditingField {
   case tip
 }
 
+// MARK: - Falling Emoji View
+struct FallingEmoji: Identifiable {
+  let id = UUID()
+  let emoji: String
+  let startX: CGFloat
+  let duration: Double
+  let delay: Double
+  let rotation: Double
+  let size: CGFloat
+}
+
+struct FallingEmojiView: View {
+  let emojis: [FallingEmoji]
+  @State private var animate = false
+
+  var body: some View {
+    GeometryReader { geo in
+      ZStack {
+        ForEach(emojis) { emoji in
+          Text(emoji.emoji)
+            .font(.system(size: emoji.size))
+            .position(
+              x: emoji.startX * geo.size.width,
+              y: animate ? geo.size.height + 50 : -50
+            )
+            .animation(
+              .easeIn(duration: emoji.duration).delay(emoji.delay),
+              value: animate
+            )
+        }
+      }
+    }
+    .onAppear {
+      animate = true
+    }
+    .allowsHitTesting(false)
+  }
+}
+
 struct ContentView: View {
   @State private var billAmountString: String = ""
   @State private var tipPercentage: Double = 18
@@ -25,6 +64,47 @@ struct ContentView: View {
   // Preset editing
   @State private var tipPresets: [ConfigurableTipPreset] = TipDataManager.shared.tipPresets
   @State private var editingPreset: ConfigurableTipPreset? = nil
+
+  // Money rain animation
+  @State private var showMoneyRain: Bool = false
+  @State private var fallingEmojis: [FallingEmoji] = []
+
+  private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
+
+  private func triggerMoneyRain() {
+    // Generate random falling emojis
+    fallingEmojis = (0..<20).map { _ in
+      FallingEmoji(
+        emoji: moneyEmojis.randomElement()!,
+        startX: CGFloat.random(in: 0.05...0.95),
+        duration: Double.random(in: 1.5...2.5),
+        delay: Double.random(in: 0...0.5),
+        rotation: Double.random(in: -360...360),
+        size: CGFloat.random(in: 24...40)
+      )
+    }
+    showMoneyRain = true
+
+    // Trigger haptic feedback
+    let generator = UIImpactFeedbackGenerator(style: .heavy)
+    generator.prepare()
+    generator.impactOccurred()
+
+    // Additional vibration pattern
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+      let generator2 = UIImpactFeedbackGenerator(style: .medium)
+      generator2.impactOccurred()
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+      let generator3 = UIImpactFeedbackGenerator(style: .light)
+      generator3.impactOccurred()
+    }
+
+    // Hide after animation completes
+    DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+      showMoneyRain = false
+    }
+  }
 
   private var billAmount: Double {
     Double(billAmountString) ?? 0
@@ -128,8 +208,22 @@ struct ContentView: View {
         }
       }
     }
+    .overlay {
+      if showMoneyRain {
+        FallingEmojiView(emojis: fallingEmojis)
+          .ignoresSafeArea()
+      }
+    }
     .onChange(of: billAmount) { _, _ in saveToSharedData() }
-    .onChange(of: tipPercentage) { _, _ in saveToSharedData() }
+    .onChange(of: tipPercentage) { oldValue, newValue in
+      saveToSharedData()
+      // Trigger money rain when reaching 100%
+      if newValue >= 100 && oldValue < 100 {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+          triggerMoneyRain()
+        }
+      }
+    }
     .onChange(of: useCustomTipAmount) { _, isCustom in
       withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
         if isCustom {
@@ -295,14 +389,25 @@ struct ContentView: View {
       } else {
         // Percentage display and slider
         HStack(spacing: 0) {
-          Slider(value: $tipPercentage, in: 0...30, step: 1)
+          Slider(value: $tipPercentage, in: 0...100, step: 1)
             .tint(.green)
 
-          Text("\(Int(tipPercentage))%")
-            .font(.system(size: 24, weight: .bold, design: .rounded))
-            .foregroundStyle(.green)
-            .frame(width: 60, alignment: .trailing)
-            .contentTransition(.numericText())
+          if tipPercentage >= 100 {
+            Text("🤑")
+              .font(.system(size: 24))
+              .frame(width: 30, alignment: .trailing)
+              .transition(.scale.combined(with: .opacity))
+          } else if tipPercentage <= 0 {
+            Text("😔")
+              .font(.system(size: 24))
+              .frame(width: 30, alignment: .trailing)
+          } else {
+            Text("\(Int(tipPercentage))%")
+              .font(.system(size: 24, weight: .bold, design: .rounded))
+              .foregroundStyle(.green)
+              .frame(width: 60, alignment: .trailing)
+              .contentTransition(.numericText())
+          }
         }
       }
 
