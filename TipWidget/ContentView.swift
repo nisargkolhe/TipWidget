@@ -69,6 +69,9 @@ struct ContentView: View {
   @State private var showMoneyRain: Bool = false
   @State private var fallingEmojis: [FallingEmoji] = []
 
+  // Slider dragging state (to avoid constant animation flashing)
+  @State private var isSliderDragging: Bool = false
+
   private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
 
   private func triggerMoneyRain() {
@@ -265,11 +268,11 @@ struct ContentView: View {
         // Bill row
         HStack {
           Text("Bill")
-            .font(.system(size: labelSize, weight: .medium))
+            .font(.system(size: labelSize, weight: .medium, design: .rounded))
             .foregroundStyle(editingField == .bill ? .white.opacity(0.7) : .white.opacity(0.4))
           Spacer()
           Text("$\(displayBillAmount)")
-            .font(.system(size: amountSize, weight: .bold))
+            .font(.system(size: amountSize, weight: .bold, design: .rounded))
             .foregroundStyle(editingField == .bill ? .white : .white.opacity(0.6))
             .minimumScaleFactor(0.5)
             .lineLimit(1)
@@ -289,6 +292,13 @@ struct ContentView: View {
             editingField = .bill
           }
         }
+        .contextMenu {
+          Button {
+            UIPasteboard.general.string = displayBillAmount
+          } label: {
+            Label("Copy Bill", systemImage: "doc.on.doc")
+          }
+        }
 
         // Tip row
         HStack {
@@ -303,11 +313,14 @@ struct ContentView: View {
             .foregroundStyle(.white.opacity(0.4))
           if useCustomTipAmount {
             Text("$\(displayCustomTipAmount)")
-              .font(.system(size: amountSize, weight: .bold))
+              .font(.system(size: amountSize, weight: .bold, design: .rounded))
               .foregroundStyle(editingField == .tip ? .green : .green.opacity(0.6))
               .minimumScaleFactor(0.5)
               .lineLimit(1)
               .contentTransition(.numericText())
+              .animation(
+                isSliderDragging ? nil : .default,
+                value: tipAmount)
           } else {
             Text(tipAmount.asCurrencyCompact)
               .font(.system(size: amountSize, weight: .bold, design: .rounded))
@@ -315,7 +328,9 @@ struct ContentView: View {
               .minimumScaleFactor(0.5)
               .lineLimit(1)
               .contentTransition(.numericText())
-              .animation(.spring(response: 0.2, dampingFraction: 0.8), value: tipAmount)
+              .animation(
+                isSliderDragging ? nil : .default,
+                value: tipAmount)
           }
           if editingField == .tip && useCustomTipAmount {
             Rectangle()
@@ -334,6 +349,14 @@ struct ContentView: View {
             }
           }
         }
+        .contextMenu {
+          Button {
+            UIPasteboard.general.string =
+              useCustomTipAmount ? displayCustomTipAmount : tipAmount.asNumberCompact
+          } label: {
+            Label("Copy Tip", systemImage: "doc.on.doc")
+          }
+        }
 
         // Divider line
         Rectangle()
@@ -344,7 +367,7 @@ struct ContentView: View {
         // Total row
         HStack {
           Text("Total")
-            .font(.system(size: labelSize, weight: .semibold))
+            .font(.system(size: labelSize, weight: .semibold, design: .rounded))
             .foregroundStyle(.white.opacity(0.6))
           Spacer()
           Text(totalAmount.asCurrencyCompact)
@@ -353,9 +376,18 @@ struct ContentView: View {
             .minimumScaleFactor(0.5)
             .lineLimit(1)
             .contentTransition(.numericText())
-            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: totalAmount)
+            .animation(
+              isSliderDragging ? nil : .default,
+              value: tipAmount)
         }
         .padding(.vertical, verticalPadding)
+        .contextMenu {
+          Button {
+            UIPasteboard.general.string = totalAmount.asNumberCompact
+          } label: {
+            Label("Copy Total", systemImage: "doc.on.doc")
+          }
+        }
 
         Spacer(minLength: 4)
       }
@@ -395,8 +427,10 @@ struct ContentView: View {
       } else {
         // Percentage display and slider
         HStack(spacing: 0) {
-          Slider(value: $tipPercentage, in: 0...100, step: 1)
-            .tint(.green)
+          Slider(value: $tipPercentage, in: 0...100, step: 1) { editing in
+            isSliderDragging = editing
+          }
+          .tint(.green)
 
           if tipPercentage >= 100 {
             Text("🤑")
@@ -422,6 +456,7 @@ struct ContentView: View {
         ForEach(Array(tipPresets.enumerated()), id: \.element.id) { index, preset in
           let isSelected = isPresetSelected(preset)
           Button {
+            isSliderDragging = false
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
               selectPreset(preset)
             }
@@ -430,7 +465,7 @@ struct ContentView: View {
               .font(.system(size: 13, weight: .semibold, design: .rounded))
               .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
               .frame(maxWidth: .infinity)
-              .padding(.vertical, 8)
+              .padding(.vertical, 12)
               .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                   .fill(isSelected ? Color.green : Color.white.opacity(0.1))
@@ -485,6 +520,7 @@ struct ContentView: View {
 
   private func numpadButton(_ digit: String) -> some View {
     Button {
+      isSliderDragging = false
       appendDigit(digit)
     } label: {
       Text(digit)
@@ -770,6 +806,14 @@ extension Double {
     }
 
     return formatter.string(from: NSNumber(value: self)) ?? "$0"
+  }
+
+  var asNumberCompact: String {
+    // Remove decimals for whole numbers
+    if self.truncatingRemainder(dividingBy: 1) == 0 {
+      return String(Int(self))
+    }
+    return String(format: "%.2f", self)
   }
 }
 

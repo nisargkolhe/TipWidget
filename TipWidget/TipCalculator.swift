@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import WidgetKit
 
 // MARK: - App Group for Widget Communication
 let appGroupIdentifier = "group.com.tipwidget.shared"
@@ -103,6 +104,7 @@ class TipDataManager {
     set {
       if let data = try? JSONEncoder().encode(newValue) {
         defaults?.set(data, forKey: SharedKeys.tipPresets)
+        WidgetCenter.shared.reloadAllTimelines()
       }
     }
   }
@@ -117,42 +119,42 @@ class TipDataManager {
 
 // MARK: - Helper Extensions
 extension Int {
-    var nonZero: Int? {
-        self == 0 ? nil : self
-    }
+  var nonZero: Int? {
+    self == 0 ? nil : self
+  }
 }
 
 // MARK: - Tip Calculation
 struct TipCalculation {
-    let billAmount: Double
-    let tipPercentage: Int
-    let splitCount: Int
+  let billAmount: Double
+  let tipPercentage: Int
+  let splitCount: Int
 
-    var tipAmount: Double {
-        billAmount * (Double(tipPercentage) / 100.0)
-    }
+  var tipAmount: Double {
+    billAmount * (Double(tipPercentage) / 100.0)
+  }
 
-    var totalAmount: Double {
-        billAmount + tipAmount
-    }
+  var totalAmount: Double {
+    billAmount + tipAmount
+  }
 
-    var perPersonAmount: Double {
-        guard splitCount > 0 else { return totalAmount }
-        return totalAmount / Double(splitCount)
-    }
+  var perPersonAmount: Double {
+    guard splitCount > 0 else { return totalAmount }
+    return totalAmount / Double(splitCount)
+  }
 
-    var perPersonTip: Double {
-        guard splitCount > 0 else { return tipAmount }
-        return tipAmount / Double(splitCount)
-    }
+  var perPersonTip: Double {
+    guard splitCount > 0 else { return tipAmount }
+    return tipAmount / Double(splitCount)
+  }
 }
 
 // MARK: - Currency Formatter
 extension Double {
-    var asCurrency: String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.locale = Locale.current
-        return formatter.string(from: NSNumber(value: self)) ?? "$0.00"
-    }
+  var asCurrency: String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.locale = Locale.current
+    return formatter.string(from: NSNumber(value: self)) ?? "$0.00"
+  }
 }
