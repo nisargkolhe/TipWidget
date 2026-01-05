@@ -218,7 +218,10 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
   func snapshot(for configuration: TipWidgetConfigurationIntent, in context: Context) async
     -> TipWidgetEntry
   {
-    TipWidgetEntry(
+    // Sync widget configuration to shared storage
+    syncConfigurationToStorage(configuration)
+
+    return TipWidgetEntry(
       date: Date(),
       billAmountString: WidgetDataManager.shared.billAmountString,
       selectedTipType: WidgetDataManager.shared.selectedTipType,
@@ -230,6 +233,9 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
   func timeline(for configuration: TipWidgetConfigurationIntent, in context: Context) async
     -> Timeline<TipWidgetEntry>
   {
+    // Sync widget configuration to shared storage
+    syncConfigurationToStorage(configuration)
+
     let entry = TipWidgetEntry(
       date: Date(),
       billAmountString: WidgetDataManager.shared.billAmountString,
@@ -238,6 +244,21 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       presets: WidgetDataManager.shared.tipPresets
     )
     return Timeline(entries: [entry], policy: .never)
+  }
+
+  /// Syncs widget configuration presets to shared storage (only updates first 3)
+  private func syncConfigurationToStorage(_ configuration: TipWidgetConfigurationIntent) {
+    var currentPresets = WidgetDataManager.shared.tipPresets
+
+    // Update first 3 presets from widget configuration
+    let configPresets = configuration.presets
+    for (index, configPreset) in configPresets.enumerated() {
+      if index < currentPresets.count {
+        currentPresets[index] = configPreset
+      }
+    }
+
+    WidgetDataManager.shared.tipPresets = currentPresets
   }
 }
 
