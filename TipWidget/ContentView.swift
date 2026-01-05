@@ -266,6 +266,7 @@ struct ContentView: View {
         Text("Custom $").tag(true)
       }
       .pickerStyle(.segmented)
+      .colorScheme(.dark)
 
       if useCustomTipAmount {
         // Custom tip hint
@@ -273,7 +274,6 @@ struct ContentView: View {
           .font(.system(size: 13, weight: .medium, design: .rounded))
           .foregroundStyle(.white.opacity(0.5))
           .frame(maxWidth: .infinity)
-          .padding(.vertical, 8)
       } else {
         // Percentage display and slider
         HStack(spacing: 0) {
@@ -286,34 +286,34 @@ struct ContentView: View {
             .frame(width: 60, alignment: .trailing)
             .contentTransition(.numericText())
         }
+      }
 
-        // Quick presets (long-press to edit)
-        HStack(spacing: 6) {
-          ForEach(Array(tipPresets.enumerated()), id: \.element.id) { index, preset in
-            let isSelected = isPresetSelected(preset)
-            Button {
-              withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                selectPreset(preset)
-              }
-            } label: {
-              Text(preset.label)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background {
-                  RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? Color.green : Color.white.opacity(0.1))
-                }
+      // Quick presets (long-press to edit) - always visible
+      HStack(spacing: 6) {
+        ForEach(Array(tipPresets.enumerated()), id: \.element.id) { index, preset in
+          let isSelected = isPresetSelected(preset)
+          Button {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+              selectPreset(preset)
             }
-            .buttonStyle(.plain)
-            .simultaneousGesture(
-              LongPressGesture(minimumDuration: 0.5)
-                .onEnded { _ in
-                  editingPreset = preset
-                }
-            )
+          } label: {
+            Text(preset.label)
+              .font(.system(size: 13, weight: .semibold, design: .rounded))
+              .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 8)
+              .background {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                  .fill(isSelected ? Color.green : Color.white.opacity(0.1))
+              }
           }
+          .buttonStyle(.plain)
+          .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.5)
+              .onEnded { _ in
+                editingPreset = preset
+              }
+          )
         }
       }
     }
