@@ -436,6 +436,19 @@ struct TipCalculatorInteractiveWidget: Widget {
 struct InteractiveTipWidgetView: View {
   var entry: TipWidgetEntry
 
+  /// URL to pass widget state to the app when tapped
+  private var widgetURL: URL? {
+    var components = URLComponents()
+    components.scheme = "tipwidget"
+    components.host = "open"
+    components.queryItems = [
+      URLQueryItem(name: "bill", value: entry.billAmountString),
+      URLQueryItem(name: "tipType", value: entry.selectedTipType),
+      URLQueryItem(name: "tipValue", value: String(entry.selectedTipValue)),
+    ]
+    return components.url
+  }
+
   var body: some View {
     VStack(spacing: 6) {
       // Bill + Tip = Total Display
@@ -448,6 +461,7 @@ struct InteractiveTipWidgetView: View {
       numpadView
         .frame(maxHeight: .infinity)
     }
+    .widgetURL(widgetURL)
   }
 
   // MARK: - Calculation Display: Bill + Tip = Total

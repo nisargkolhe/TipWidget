@@ -53,6 +53,9 @@ struct FallingEmojiView: View {
 }
 
 struct ContentView: View {
+  @Environment(\.scenePhase) private var scenePhase
+  @EnvironmentObject var widgetLaunchData: WidgetLaunchData
+
   @State private var billAmountString: String = ""
   @State private var tipPercentage: Double = 18
   @State private var customTipAmount: String = ""
@@ -248,6 +251,37 @@ struct ContentView: View {
       )
       .presentationDetents([.height(320)])
       .presentationDragIndicator(.visible)
+    }
+    .onChange(of: scenePhase) { _, newPhase in
+      if newPhase == .active {
+        // Reload presets when app becomes active (in case widget changed them)
+        tipPresets = TipDataManager.shared.tipPresets
+      }
+    }
+    .onChange(of: widgetLaunchData.billAmount) { _, newValue in
+      if let bill = newValue {
+        billAmountString = bill
+        widgetLaunchData.billAmount = nil
+      }
+    }
+    .onChange(of: widgetLaunchData.tipType) { _, newType in
+      guard let tipType = newType else { return }
+      if tipType == "fixed" {
+        useCustomTipAmount = true
+        if let tipValue = widgetLaunchData.tipValue {
+          customTipAmount =
+            tipValue.truncatingRemainder(dividingBy: 1) == 0
+            ? String(Int(tipValue))
+            : String(format: "%.2f", tipValue)
+        }
+      } else {
+        useCustomTipAmount = false
+        if let tipValue = widgetLaunchData.tipValue {
+          tipPercentage = tipValue
+        }
+      }
+      widgetLaunchData.tipType = nil
+      widgetLaunchData.tipValue = nil
     }
   }
 
