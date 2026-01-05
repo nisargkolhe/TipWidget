@@ -12,20 +12,57 @@ import WidgetKit
 // MARK: - Shared Constants
 let widgetAppGroupIdentifier = "group.com.tipwidget.shared"
 
-struct WidgetTipPreset: Identifiable, Hashable {
-  let id = UUID()
-  let percentage: Int
-  let label: String
+// MARK: - Tip Preset Type
+enum TipPresetType: String, CaseIterable, AppEnum {
+  case percentage = "percentage"
+  case fixed = "fixed"
 
-  var decimal: Double {
-    Double(percentage) / 100.0
+  static var typeDisplayRepresentation: TypeDisplayRepresentation {
+    "Tip Type"
+  }
+
+  static var caseDisplayRepresentations: [TipPresetType: DisplayRepresentation] {
+    [
+      .percentage: "Percentage (%)",
+      .fixed: "Fixed Amount ($)",
+    ]
   }
 }
 
-let widgetTipPresets: [WidgetTipPreset] = [
-  WidgetTipPreset(percentage: 15, label: "15%"),
-  WidgetTipPreset(percentage: 18, label: "18%"),
-  WidgetTipPreset(percentage: 20, label: "20%"),
+// MARK: - Configurable Tip Preset
+struct ConfigurableTipPreset: Identifiable, Hashable {
+  let id: Int
+  let type: TipPresetType
+  let value: Double  // percentage (e.g., 18) or dollars (e.g., 5.50 for $5.50)
+
+  var label: String {
+    switch type {
+    case .percentage:
+      return "\(Int(value))%"
+    case .fixed:
+      // Show without decimals if whole number
+      if value.truncatingRemainder(dividingBy: 1) == 0 {
+        return "$\(Int(value))"
+      }
+      return String(format: "$%.2f", value)
+    }
+  }
+
+  func tipAmount(for billAmount: Double) -> Double {
+    switch type {
+    case .percentage:
+      return billAmount * (value / 100.0)
+    case .fixed:
+      return value
+    }
+  }
+}
+
+// Default presets
+let defaultTipPresets: [ConfigurableTipPreset] = [
+  ConfigurableTipPreset(id: 0, type: .percentage, value: 15.0),
+  ConfigurableTipPreset(id: 1, type: .percentage, value: 18.0),
+  ConfigurableTipPreset(id: 2, type: .percentage, value: 20.0),
 ]
 
 // MARK: - Widget Data Manager
@@ -66,6 +103,25 @@ class WidgetDataManager {
       WidgetCenter.shared.reloadAllTimelines()
     }
   }
+
+  var selectedTipType: String {
+    get { defaults?.string(forKey: "selectedTipType") ?? "percentage" }
+    set {
+      defaults?.set(newValue, forKey: "selectedTipType")
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+  }
+
+  var selectedTipValue: Double {
+    get {
+      let value = defaults?.double(forKey: "selectedTipValue")
+      return value == 0 ? 18.0 : value ?? 18.0
+    }
+    set {
+      defaults?.set(newValue, forKey: "selectedTipValue")
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+  }
 }
 
 // MARK: - Currency Extension
@@ -93,29 +149,73 @@ extension Double {
   }
 }
 
+// MARK: - Widget Configuration Intent
+struct TipWidgetConfigurationIntent: WidgetConfigurationIntent {
+  static var title: LocalizedStringResource = "Configure Tip Presets"
+  static var description = IntentDescription("Customize the tip preset buttons")
+
+  @Parameter(title: "Preset 1 Type", default: .percentage)
+  var preset1Type: TipPresetType
+
+  @Parameter(title: "Preset 1 Value", default: 15.0)
+  var preset1Value: Double
+
+  @Parameter(title: "Preset 2 Type", default: .percentage)
+  var preset2Type: TipPresetType
+
+  @Parameter(title: "Preset 2 Value", default: 18.0)
+  var preset2Value: Double
+
+  @Parameter(title: "Preset 3 Type", default: .percentage)
+  var preset3Type: TipPresetType
+
+  @Parameter(title: "Preset 3 Value", default: 20.0)
+  var preset3Value: Double
+
+  var presets: [ConfigurableTipPreset] {
+    [
+      ConfigurableTipPreset(id: 0, type: preset1Type, value: preset1Value),
+      ConfigurableTipPreset(id: 1, type: preset2Type, value: preset2Value),
+      ConfigurableTipPreset(id: 2, type: preset3Type, value: preset3Value),
+    ]
+  }
+}
+
 // MARK: - Timeline Provider
-struct TipWidgetProvider: TimelineProvider {
+struct TipWidgetProvider: AppIntentTimelineProvider {
   func placeholder(in context: Context) -> TipWidgetEntry {
-    TipWidgetEntry(date: Date(), billAmountString: "50.00", tipPercentage: 18)
+    TipWidgetEntry(
+      date: Date(),
+      billAmountString: "50.00",
+      selectedTipType: "percentage",
+      selectedTipValue: 18.0,
+      presets: defaultTipPresets
+    )
   }
 
-  func getSnapshot(in context: Context, completion: @escaping (TipWidgetEntry) -> Void) {
+  func snapshot(for configuration: TipWidgetConfigurationIntent, in context: Context) async
+    -> TipWidgetEntry
+  {
+    TipWidgetEntry(
+      date: Date(),
+      billAmountString: WidgetDataManager.shared.billAmountString,
+      selectedTipType: WidgetDataManager.shared.selectedTipType,
+      selectedTipValue: WidgetDataManager.shared.selectedTipValue,
+      presets: configuration.presets
+    )
+  }
+
+  func timeline(for configuration: TipWidgetConfigurationIntent, in context: Context) async
+    -> Timeline<TipWidgetEntry>
+  {
     let entry = TipWidgetEntry(
       date: Date(),
       billAmountString: WidgetDataManager.shared.billAmountString,
-      tipPercentage: WidgetDataManager.shared.selectedTipPercentage
+      selectedTipType: WidgetDataManager.shared.selectedTipType,
+      selectedTipValue: WidgetDataManager.shared.selectedTipValue,
+      presets: configuration.presets
     )
-    completion(entry)
-  }
-
-  func getTimeline(in context: Context, completion: @escaping (Timeline<TipWidgetEntry>) -> Void) {
-    let entry = TipWidgetEntry(
-      date: Date(),
-      billAmountString: WidgetDataManager.shared.billAmountString,
-      tipPercentage: WidgetDataManager.shared.selectedTipPercentage
-    )
-    let timeline = Timeline(entries: [entry], policy: .never)
-    completion(timeline)
+    return Timeline(entries: [entry], policy: .never)
   }
 }
 
@@ -123,7 +223,9 @@ struct TipWidgetProvider: TimelineProvider {
 struct TipWidgetEntry: TimelineEntry {
   let date: Date
   let billAmountString: String
-  let tipPercentage: Int
+  let selectedTipType: String
+  let selectedTipValue: Double
+  let presets: [ConfigurableTipPreset]
 
   var billAmount: Double {
     Double(billAmountString) ?? 0
@@ -137,7 +239,11 @@ struct TipWidgetEntry: TimelineEntry {
   }
 
   var tipAmount: Double {
-    billAmount * (Double(tipPercentage) / 100.0)
+    if selectedTipType == "fixed" {
+      return selectedTipValue
+    }
+    // Percentage calculation
+    return billAmount * (selectedTipValue / 100.0)
   }
 
   var totalAmount: Double {
@@ -233,23 +339,35 @@ struct ClearBillIntent: AppIntent {
   }
 }
 
-struct SelectTipPercentageIntent: AppIntent {
-  static var title: LocalizedStringResource = "Select Tip Percentage"
-  static var description = IntentDescription("Select the tip percentage")
+struct SelectTipPresetIntent: AppIntent {
+  static var title: LocalizedStringResource = "Select Tip Preset"
+  static var description = IntentDescription("Select a tip preset")
 
-  @Parameter(title: "Percentage")
-  var percentage: Int
+  @Parameter(title: "Preset ID")
+  var presetId: Int
+
+  @Parameter(title: "Type")
+  var presetType: String
+
+  @Parameter(title: "Value")
+  var value: Double
 
   init() {
-    self.percentage = 18
+    self.presetId = 0
+    self.presetType = "percentage"
+    self.value = 18.0
   }
 
-  init(percentage: Int) {
-    self.percentage = percentage
+  init(preset: ConfigurableTipPreset) {
+    self.presetId = preset.id
+    self.presetType = preset.type.rawValue
+    self.value = preset.value
   }
 
   func perform() async throws -> some IntentResult {
-    WidgetDataManager.shared.selectedTipPercentage = percentage
+    // Store type and value separately
+    WidgetDataManager.shared.selectedTipType = presetType
+    WidgetDataManager.shared.selectedTipValue = value
     return .result()
   }
 }
@@ -259,7 +377,9 @@ struct TipCalculatorInteractiveWidget: Widget {
   let kind: String = "TipCalculatorInteractiveWidget"
 
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: kind, provider: TipWidgetProvider()) { entry in
+    AppIntentConfiguration(
+      kind: kind, intent: TipWidgetConfigurationIntent.self, provider: TipWidgetProvider()
+    ) { entry in
       InteractiveTipWidgetView(entry: entry)
         .containerBackground(.fill.tertiary, for: .widget)
     }
@@ -344,20 +464,27 @@ struct InteractiveTipWidgetView: View {
   // MARK: - Tip Selection
   private var tipSelectionView: some View {
     HStack(spacing: 4) {
-      ForEach(widgetTipPresets) { preset in
-        let isSelected = entry.tipPercentage == preset.percentage
-        Button(intent: SelectTipPercentageIntent(percentage: preset.percentage)) {
+      ForEach(entry.presets) { preset in
+        let isSelected = isPresetSelected(preset)
+        let tipAmount = preset.tipAmount(for: entry.billAmount)
+        // Hide tip amount for fixed presets or when percentage tip is $0
+        let showTipAmount = preset.type == .percentage && tipAmount > 0
+
+        Button(intent: SelectTipPresetIntent(preset: preset)) {
           VStack(spacing: 1) {
             Text(preset.label)
               .font(.caption)
               .fontWeight(.bold)
               .foregroundStyle(isSelected ? Color.blue : .primary)
-            Text((entry.billAmount * preset.decimal).widgetCurrencyCompact)
-              .font(.caption2)
-              .foregroundStyle(isSelected ? Color.blue.opacity(0.8) : .secondary)
+              .minimumScaleFactor(0.8)
+            if showTipAmount {
+              Text(tipAmount.widgetCurrencyCompact)
+                .font(.caption2)
+                .foregroundStyle(isSelected ? Color.blue.opacity(0.8) : .secondary)
+                .minimumScaleFactor(0.8)
+            }
           }
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 6)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
           .background(
             RoundedRectangle(cornerRadius: 8)
               .fill(Color.primary.opacity(0.1))
@@ -370,6 +497,11 @@ struct InteractiveTipWidgetView: View {
         .buttonStyle(.plain)
       }
     }
+    .frame(height: 44)
+  }
+
+  private func isPresetSelected(_ preset: ConfigurableTipPreset) -> Bool {
+    return entry.selectedTipType == preset.type.rawValue && entry.selectedTipValue == preset.value
   }
 
   // MARK: - Numpad
@@ -464,6 +596,18 @@ struct InteractiveTipWidgetView: View {
 #Preview("Large Interactive", as: .systemLarge) {
   TipCalculatorInteractiveWidget()
 } timeline: {
-  TipWidgetEntry(date: Date(), billAmountString: "85.50", tipPercentage: 18)
-  TipWidgetEntry(date: Date(), billAmountString: "", tipPercentage: 18)
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets
+  )
 }
