@@ -8,12 +8,19 @@
 import SwiftUI
 import WidgetKit
 
+enum EditingField {
+  case bill
+  case tip
+}
+
 struct ContentView: View {
   @State private var billAmountString: String = ""
   @State private var tipPercentage: Double = 18
   @State private var customTipAmount: String = ""
   @State private var useCustomTipAmount: Bool = false
-  @FocusState private var isCustomTipFocused: Bool
+  @State private var editingField: EditingField = .bill
+  @State private var cursorVisible: Bool = true
+  @Namespace private var cursorAnimation
 
   private var billAmount: Double {
     Double(billAmountString) ?? 0
@@ -32,6 +39,26 @@ struct ContentView: View {
 
   private var totalAmount: Double {
     billAmount + tipAmount
+  }
+
+  private var displayCustomTipAmount: String {
+    customTipAmount.isEmpty ? "0" : customTipAmount
+  }
+
+  // MARK: - Blinking Cursor
+  private var blinkingCursor: some View {
+    Rectangle()
+      .fill(Color.green)
+      .frame(width: 2, height: 28)
+      .opacity(cursorVisible ? 1 : 0)
+  }
+
+  private func startCursorBlink() {
+    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+      withAnimation(.easeInOut(duration: 0.1)) {
+        cursorVisible.toggle()
+      }
+    }
   }
 
   var body: some View {
@@ -62,10 +89,10 @@ struct ContentView: View {
 
       VStack(spacing: 16) {
         // Header
-//        Text("Tip Calculator")
-//          .font(.system(size: 28, weight: .bold, design: .rounded))
-//          .foregroundStyle(.white)
-//          .padding(.top, 8)
+        //        Text("Tip Calculator")
+        //          .font(.system(size: 28, weight: .bold, design: .rounded))
+        //          .foregroundStyle(.white)
+        //          .padding(.top, 8)
 
         // MARK: - Calculation Display (Widget Style)
         calculationDisplayCard
@@ -82,14 +109,15 @@ struct ContentView: View {
       .padding(.horizontal, 16)
       .padding(.bottom, 16)
     }
-    .onTapGesture {
-      isCustomTipFocused = false
-    }
     .onChange(of: billAmount) { _, _ in saveToSharedData() }
     .onChange(of: tipPercentage) { _, _ in saveToSharedData() }
     .onChange(of: useCustomTipAmount) { _, isCustom in
-      if isCustom {
-        isCustomTipFocused = true
+      withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+        if isCustom {
+          editingField = .tip
+        } else {
+          editingField = .bill
+        }
       }
     }
   }
@@ -102,31 +130,61 @@ struct ContentView: View {
         Spacer()
         Text("$\(displayBillAmount)")
           .font(.system(size: 32, weight: .bold, design: .monospaced))
-          .foregroundStyle(.white)
+          .foregroundStyle(editingField == .bill ? .white : .white.opacity(0.6))
+        if editingField == .bill {
+          blinkingCursor
+            .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
+        }
         Text("Bill")
           .font(.system(size: 14, weight: .medium))
-          .foregroundStyle(.white.opacity(0.5))
+          .foregroundStyle(editingField == .bill ? .white.opacity(0.7) : .white.opacity(0.4))
           .frame(width: 50, alignment: .leading)
-          .padding(.leading, 12)
+          .padding(.leading, editingField == .bill ? 8 : 12)
       }
       .padding(.vertical, 8)
+      .contentShape(Rectangle())
+      .onTapGesture {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+          editingField = .bill
+        }
+      }
 
-      // Tip row
+      // Tip row (only tappable/editable when in custom tip mode)
       HStack {
         Spacer()
         Text("+")
           .font(.system(size: 32, weight: .bold, design: .monospaced))
           .foregroundStyle(.white.opacity(0.4))
-        Text(tipAmount.asCurrencyCompact)
-          .font(.system(size: 32, weight: .bold, design: .monospaced))
-          .foregroundStyle(.green)
+        if useCustomTipAmount {
+          Text("$\(displayCustomTipAmount)")
+            .font(.system(size: 32, weight: .bold, design: .monospaced))
+            .foregroundStyle(editingField == .tip ? .green : .green.opacity(0.6))
+        } else {
+          Text(tipAmount.asCurrencyCompact)
+            .font(.system(size: 32, weight: .bold, design: .monospaced))
+            .foregroundStyle(.green.opacity(0.8))
+        }
+        if editingField == .tip && useCustomTipAmount {
+          blinkingCursor
+            .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
+        }
         Text("Tip")
           .font(.system(size: 14, weight: .medium))
-          .foregroundStyle(.white.opacity(0.5))
+          .foregroundStyle(
+            editingField == .tip && useCustomTipAmount ? .white.opacity(0.7) : .white.opacity(0.4)
+          )
           .frame(width: 50, alignment: .leading)
-          .padding(.leading, 12)
+          .padding(.leading, (editingField == .tip && useCustomTipAmount) ? 8 : 12)
       }
       .padding(.vertical, 8)
+      .contentShape(Rectangle())
+      .onTapGesture {
+        if useCustomTipAmount {
+          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            editingField = .tip
+          }
+        }
+      }
 
       // Divider line
       Rectangle()
@@ -160,6 +218,9 @@ struct ContentView: View {
             .stroke(.white.opacity(0.1), lineWidth: 1)
         }
     }
+    .onAppear {
+      startCursorBlink()
+    }
   }
 
   // MARK: - Tip Control Card
@@ -173,20 +234,12 @@ struct ContentView: View {
       .pickerStyle(.segmented)
 
       if useCustomTipAmount {
-        // Custom tip amount input
-        HStack(spacing: 6) {
-          Text("$")
-            .font(.system(size: 36, weight: .bold, design: .rounded))
-            .foregroundStyle(.green)
-
-          TextField("0", text: $customTipAmount)
-            .font(.system(size: 44, weight: .bold, design: .rounded))
-            .foregroundStyle(.green)
-            .keyboardType(.decimalPad)
-            .focused($isCustomTipFocused)
-            .minimumScaleFactor(0.5)
-        }
-        .frame(height: 60)
+        // Custom tip hint
+        Text("Tap the tip amount above to edit")
+          .font(.system(size: 14, weight: .medium, design: .rounded))
+          .foregroundStyle(.white.opacity(0.5))
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 16)
       } else {
         // Percentage display and slider
         HStack(spacing: 0) {
@@ -255,7 +308,7 @@ struct ContentView: View {
         numpadButton("9")
       }
       HStack(spacing: 8) {
-        decimalButton
+        decimalOrClearButton
         numpadButton("0")
         backspaceButton
       }
@@ -279,18 +332,33 @@ struct ContentView: View {
     .frame(height: 56)
   }
 
-  private var decimalButton: some View {
+  private var hasDecimal: Bool {
+    currentString.contains(".")
+  }
+
+  private var decimalOrClearButton: some View {
     Button {
-      appendDecimal()
+      if hasDecimal {
+        clearCurrentField()
+      } else {
+        appendDecimal()
+      }
     } label: {
-      Text(".")
-        .font(.system(size: 32, weight: .bold, design: .rounded))
-        .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-          RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(Color.white.opacity(0.1))
+      Group {
+        if hasDecimal {
+          Text("C")
+            .font(.system(size: 28, weight: .semibold, design: .rounded))
+        } else {
+          Text(".")
+            .font(.system(size: 32, weight: .bold, design: .rounded))
         }
+      }
+      .foregroundStyle(hasDecimal ? .orange : .white)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+          .fill(hasDecimal ? Color.orange.opacity(0.15) : Color.white.opacity(0.1))
+      }
     }
     .buttonStyle(.plain)
     .frame(height: 56)
@@ -311,33 +379,79 @@ struct ContentView: View {
     }
     .buttonStyle(.plain)
     .frame(height: 56)
+    .simultaneousGesture(
+      LongPressGesture(minimumDuration: 0.5)
+        .onEnded { _ in
+          clearAll()
+        }
+    )
   }
 
   // MARK: - Numpad Actions
+  private var currentString: String {
+    switch editingField {
+    case .bill:
+      return billAmountString
+    case .tip:
+      return customTipAmount
+    }
+  }
+
   private func appendDigit(_ digit: String) {
+    var targetString = currentString
+
     // Limit length
-    if billAmountString.count >= 10 { return }
+    if targetString.count >= 10 { return }
 
     // Check decimal places
-    if let decimalIndex = billAmountString.firstIndex(of: ".") {
-      let afterDecimal = billAmountString[billAmountString.index(after: decimalIndex)...]
+    if let decimalIndex = targetString.firstIndex(of: ".") {
+      let afterDecimal = targetString[targetString.index(after: decimalIndex)...]
       if afterDecimal.count >= 2 { return }
     }
 
-    billAmountString.append(digit)
+    targetString.append(digit)
+    updateCurrentString(targetString)
   }
 
   private func appendDecimal() {
-    if billAmountString.contains(".") { return }
-    if billAmountString.isEmpty {
-      billAmountString = "0"
+    var targetString = currentString
+
+    if targetString.contains(".") { return }
+    if targetString.isEmpty {
+      targetString = "0"
     }
-    billAmountString.append(".")
+    targetString.append(".")
+    updateCurrentString(targetString)
   }
 
   private func deleteLastDigit() {
-    if !billAmountString.isEmpty {
-      billAmountString.removeLast()
+    var targetString = currentString
+    if !targetString.isEmpty {
+      targetString.removeLast()
+      updateCurrentString(targetString)
+    }
+  }
+
+  private func updateCurrentString(_ value: String) {
+    switch editingField {
+    case .bill:
+      billAmountString = value
+    case .tip:
+      customTipAmount = value
+    }
+  }
+
+  private func clearCurrentField() {
+    updateCurrentString("")
+  }
+
+  private func clearAll() {
+    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+      billAmountString = ""
+      customTipAmount = ""
+      tipPercentage = 18
+      useCustomTipAmount = false
+      editingField = .bill
     }
   }
 
