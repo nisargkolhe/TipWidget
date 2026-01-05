@@ -674,7 +674,7 @@
 				DEVELOPMENT_TEAM = 6N75L7YZ9S;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TipWidgetExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Tip Widget";
+				INFOPLIST_KEY_CFBundleDisplayName = Tipsy;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -707,7 +707,7 @@
 				DEVELOPMENT_TEAM = 6N75L7YZ9S;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TipWidgetExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Tip Widget";
+				INFOPLIST_KEY_CFBundleDisplayName = Tipsy;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
