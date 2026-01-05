@@ -598,7 +598,7 @@ struct ContentView: View {
   }
 
   private func updateCurrentString(_ value: String) {
-      withAnimation(.spring(response: 0.3, dampingFraction: 0.8, blendDuration: 2)) {
+    withAnimation(.spring(response: 0.3, dampingFraction: 0.8, blendDuration: 2)) {
       switch editingField {
       case .bill:
         billAmountString = value
