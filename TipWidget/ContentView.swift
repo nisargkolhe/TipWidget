@@ -22,6 +22,10 @@ struct ContentView: View {
   @State private var cursorVisible: Bool = true
   @Namespace private var cursorAnimation
 
+  // Preset editing
+  @State private var tipPresets: [ConfigurableTipPreset] = TipDataManager.shared.tipPresets
+  @State private var editingPreset: ConfigurableTipPreset? = nil
+
   private var billAmount: Double {
     Double(billAmountString) ?? 0
   }
@@ -87,27 +91,24 @@ struct ContentView: View {
         .blur(radius: 80)
         .offset(x: 150, y: 200)
 
-      VStack(spacing: 16) {
-        // Header
-        //        Text("Tip Calculator")
-        //          .font(.system(size: 28, weight: .bold, design: .rounded))
-        //          .foregroundStyle(.white)
-        //          .padding(.top, 8)
+      GeometryReader { geo in
+        VStack(spacing: 12) {
+          // MARK: - Calculation Display (fills remaining space)
+          calculationDisplayCard
+            .layoutPriority(0)
 
-        // MARK: - Calculation Display (Widget Style)
-        calculationDisplayCard
+          // MARK: - Tip Control
+          tipControlCard
+            .layoutPriority(1)
 
-        // MARK: - Tip Control
-        tipControlCard
-
-        // MARK: - Numpad
-        numpadView
-          .padding(.top, 8)
-
-        Spacer(minLength: 0)
+          // MARK: - Numpad (40% of screen height)
+          numpadView
+            .frame(height: geo.size.height * 0.35)
+            .layoutPriority(1)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
       }
-      .padding(.horizontal, 16)
-      .padding(.bottom, 16)
     }
     .onChange(of: billAmount) { _, _ in saveToSharedData() }
     .onChange(of: tipPercentage) { _, _ in saveToSharedData() }
@@ -120,96 +121,129 @@ struct ContentView: View {
         }
       }
     }
+    .sheet(item: $editingPreset) { preset in
+      PresetEditorSheet(
+        preset: preset,
+        onUpdate: { updatedPreset in
+          savePreset(updatedPreset, at: preset.id)
+        },
+        onDismiss: {
+          editingPreset = nil
+        }
+      )
+      .presentationDetents([.height(320)])
+      .presentationDragIndicator(.visible)
+    }
   }
 
   // MARK: - Calculation Display (Vertical Receipt Style)
   private var calculationDisplayCard: some View {
-    VStack(spacing: 0) {
-      // Bill row
-      HStack {
-        Spacer()
-        Text("$\(displayBillAmount)")
-          .font(.system(size: 32, weight: .bold, design: .monospaced))
-          .foregroundStyle(editingField == .bill ? .white : .white.opacity(0.6))
-        if editingField == .bill {
-          blinkingCursor
-            .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
-        }
-        Text("Bill")
-          .font(.system(size: 14, weight: .medium))
-          .foregroundStyle(editingField == .bill ? .white.opacity(0.7) : .white.opacity(0.4))
-          .frame(width: 50, alignment: .leading)
-          .padding(.leading, editingField == .bill ? 8 : 12)
-      }
-      .padding(.vertical, 8)
-      .contentShape(Rectangle())
-      .onTapGesture {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-          editingField = .bill
-        }
-      }
+    GeometryReader { geo in
+      let height = geo.size.height
+      let scale = min(max(height / 220, 0.6), 1.3)
+      let amountSize = 36 * scale
+      let totalSize = 48 * scale
+      let labelSize = 16 * scale
+      let cursorHeight = 32 * scale
+      let verticalPadding = 8 * scale
 
-      // Tip row (only tappable/editable when in custom tip mode)
-      HStack {
-        Spacer()
-        Text("+")
-          .font(.system(size: 32, weight: .bold, design: .monospaced))
-          .foregroundStyle(.white.opacity(0.4))
-        if useCustomTipAmount {
-          Text("$\(displayCustomTipAmount)")
-            .font(.system(size: 32, weight: .bold, design: .monospaced))
-            .foregroundStyle(editingField == .tip ? .green : .green.opacity(0.6))
-        } else {
-          Text(tipAmount.asCurrencyCompact)
-            .font(.system(size: 32, weight: .bold, design: .monospaced))
-            .foregroundStyle(.green.opacity(0.8))
-        }
-        if editingField == .tip && useCustomTipAmount {
-          blinkingCursor
-            .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
-        }
-        Text("Tip")
-          .font(.system(size: 14, weight: .medium))
-          .foregroundStyle(
-            editingField == .tip && useCustomTipAmount ? .white.opacity(0.7) : .white.opacity(0.4)
-          )
-          .frame(width: 50, alignment: .leading)
-          .padding(.leading, (editingField == .tip && useCustomTipAmount) ? 8 : 12)
-      }
-      .padding(.vertical, 8)
-      .contentShape(Rectangle())
-      .onTapGesture {
-        if useCustomTipAmount {
-          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            editingField = .tip
+      VStack(spacing: 0) {
+        Spacer(minLength: 4)
+
+        // Bill row
+        HStack {
+          Text("Bill")
+            .font(.system(size: labelSize, weight: .medium))
+            .foregroundStyle(editingField == .bill ? .white.opacity(0.7) : .white.opacity(0.4))
+          Spacer()
+          Text("$\(displayBillAmount)")
+            .font(.system(size: amountSize, weight: .bold, design: .monospaced))
+            .foregroundStyle(editingField == .bill ? .white : .white.opacity(0.6))
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+          if editingField == .bill {
+            Rectangle()
+              .fill(Color.green)
+              .frame(width: 2, height: cursorHeight)
+              .opacity(cursorVisible ? 1 : 0)
+              .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
           }
         }
-      }
+        .padding(.vertical, verticalPadding)
+        .contentShape(Rectangle())
+        .onTapGesture {
+          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            editingField = .bill
+          }
+        }
 
-      // Divider line
-      Rectangle()
-        .fill(.white.opacity(0.2))
-        .frame(height: 2)
-        .padding(.vertical, 12)
+        // Tip row
+        HStack {
+          Text("Tip")
+            .font(.system(size: labelSize, weight: .medium))
+            .foregroundStyle(
+              editingField == .tip && useCustomTipAmount ? .white.opacity(0.7) : .white.opacity(0.4)
+            )
+          Spacer()
+          Text("+")
+            .font(.system(size: amountSize, weight: .bold, design: .monospaced))
+            .foregroundStyle(.white.opacity(0.4))
+          if useCustomTipAmount {
+            Text("$\(displayCustomTipAmount)")
+              .font(.system(size: amountSize, weight: .bold, design: .monospaced))
+              .foregroundStyle(editingField == .tip ? .green : .green.opacity(0.6))
+              .minimumScaleFactor(0.5)
+              .lineLimit(1)
+          } else {
+            Text(tipAmount.asCurrencyCompact)
+              .font(.system(size: amountSize, weight: .bold, design: .monospaced))
+              .foregroundStyle(.green.opacity(0.8))
+              .minimumScaleFactor(0.5)
+              .lineLimit(1)
+          }
+          if editingField == .tip && useCustomTipAmount {
+            Rectangle()
+              .fill(Color.green)
+              .frame(width: 2, height: cursorHeight)
+              .opacity(cursorVisible ? 1 : 0)
+              .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
+          }
+        }
+        .padding(.vertical, verticalPadding)
+        .contentShape(Rectangle())
+        .onTapGesture {
+          if useCustomTipAmount {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+              editingField = .tip
+            }
+          }
+        }
 
-      // Total row
-      HStack {
-        Spacer()
-        Text(totalAmount.asCurrencyCompact)
-          .font(.system(size: 44, weight: .heavy, design: .monospaced))
-          .foregroundStyle(.white)
-          .minimumScaleFactor(0.6)
-          .lineLimit(1)
-        Text("Total")
-          .font(.system(size: 14, weight: .semibold))
-          .foregroundStyle(.white.opacity(0.6))
-          .frame(width: 50, alignment: .leading)
-          .padding(.leading, 12)
+        // Divider line
+        Rectangle()
+          .fill(.white.opacity(0.2))
+          .frame(height: 2)
+          .padding(.vertical, 8 * scale)
+
+        // Total row
+        HStack {
+          Text("Total")
+            .font(.system(size: labelSize, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.6))
+          Spacer()
+          Text(totalAmount.asCurrencyCompact)
+            .font(.system(size: totalSize, weight: .heavy, design: .monospaced))
+            .foregroundStyle(.white)
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+        }
+        .padding(.vertical, verticalPadding)
+
+        Spacer(minLength: 4)
       }
+      .padding(.horizontal, 16)
       .padding(.vertical, 8)
     }
-    .padding(.horizontal, 20)
-    .padding(.vertical, 16)
     .background {
       RoundedRectangle(cornerRadius: 20, style: .continuous)
         .fill(Color.white.opacity(0.06))
@@ -225,7 +259,7 @@ struct ContentView: View {
 
   // MARK: - Tip Control Card
   private var tipControlCard: some View {
-    VStack(spacing: 14) {
+    VStack(spacing: 10) {
       // Toggle between percentage and custom amount
       Picker("", selection: $useCustomTipAmount) {
         Text("Percentage").tag(false)
@@ -235,50 +269,55 @@ struct ContentView: View {
 
       if useCustomTipAmount {
         // Custom tip hint
-        Text("Tap the tip amount above to edit")
-          .font(.system(size: 14, weight: .medium, design: .rounded))
+        Text("Enter a fixed amount.")
+          .font(.system(size: 13, weight: .medium, design: .rounded))
           .foregroundStyle(.white.opacity(0.5))
           .frame(maxWidth: .infinity)
-          .padding(.vertical, 16)
+          .padding(.vertical, 8)
       } else {
         // Percentage display and slider
         HStack(spacing: 0) {
-          // Slider
           Slider(value: $tipPercentage, in: 0...30, step: 1)
             .tint(.green)
 
-          // Percentage display
           Text("\(Int(tipPercentage))%")
-            .font(.system(size: 28, weight: .bold, design: .rounded))
+            .font(.system(size: 24, weight: .bold, design: .rounded))
             .foregroundStyle(.green)
-            .frame(width: 70, alignment: .trailing)
+            .frame(width: 60, alignment: .trailing)
             .contentTransition(.numericText())
         }
 
-        // Quick presets
-        HStack(spacing: 8) {
-          ForEach([10, 15, 18, 20, 25], id: \.self) { percent in
+        // Quick presets (long-press to edit)
+        HStack(spacing: 6) {
+          ForEach(Array(tipPresets.enumerated()), id: \.element.id) { index, preset in
+            let isSelected = isPresetSelected(preset)
             Button {
               withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                tipPercentage = Double(percent)
+                selectPreset(preset)
               }
             } label: {
-              Text("\(percent)%")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundStyle(Int(tipPercentage) == percent ? .white : .white.opacity(0.7))
+              Text(preset.label)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .padding(.vertical, 8)
                 .background {
-                  RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Int(tipPercentage) == percent ? Color.green : Color.white.opacity(0.1))
+                  RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isSelected ? Color.green : Color.white.opacity(0.1))
                 }
             }
             .buttonStyle(.plain)
+            .simultaneousGesture(
+              LongPressGesture(minimumDuration: 0.5)
+                .onEnded { _ in
+                  editingPreset = preset
+                }
+            )
           }
         }
       }
     }
-    .padding(16)
+    .padding(12)
     .background {
       RoundedRectangle(cornerRadius: 16, style: .continuous)
         .fill(Color.white.opacity(0.06))
@@ -291,23 +330,23 @@ struct ContentView: View {
 
   // MARK: - Numpad
   private var numpadView: some View {
-    VStack(spacing: 8) {
-      HStack(spacing: 8) {
+    VStack(spacing: 6) {
+      HStack(spacing: 6) {
         numpadButton("1")
         numpadButton("2")
         numpadButton("3")
       }
-      HStack(spacing: 8) {
+      HStack(spacing: 6) {
         numpadButton("4")
         numpadButton("5")
         numpadButton("6")
       }
-      HStack(spacing: 8) {
+      HStack(spacing: 6) {
         numpadButton("7")
         numpadButton("8")
         numpadButton("9")
       }
-      HStack(spacing: 8) {
+      HStack(spacing: 6) {
         decimalOrClearButton
         numpadButton("0")
         backspaceButton
@@ -320,16 +359,15 @@ struct ContentView: View {
       appendDigit(digit)
     } label: {
       Text(digit)
-        .font(.system(size: 28, weight: .semibold, design: .rounded))
+        .font(.system(size: 24, weight: .semibold, design: .rounded))
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-          RoundedRectangle(cornerRadius: 12, style: .continuous)
+          RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(Color.white.opacity(0.1))
         }
     }
     .buttonStyle(.plain)
-    .frame(height: 56)
   }
 
   private var hasDecimal: Bool {
@@ -347,21 +385,20 @@ struct ContentView: View {
       Group {
         if hasDecimal {
           Text("C")
-            .font(.system(size: 28, weight: .semibold, design: .rounded))
+            .font(.system(size: 24, weight: .semibold, design: .rounded))
         } else {
           Text(".")
-            .font(.system(size: 32, weight: .bold, design: .rounded))
+            .font(.system(size: 28, weight: .bold, design: .rounded))
         }
       }
       .foregroundStyle(hasDecimal ? .orange : .white)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
           .fill(hasDecimal ? Color.orange.opacity(0.15) : Color.white.opacity(0.1))
       }
     }
     .buttonStyle(.plain)
-    .frame(height: 56)
   }
 
   private var backspaceButton: some View {
@@ -369,16 +406,15 @@ struct ContentView: View {
       deleteLastDigit()
     } label: {
       Image(systemName: "delete.left.fill")
-        .font(.system(size: 22, weight: .medium))
+        .font(.system(size: 20, weight: .medium))
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-          RoundedRectangle(cornerRadius: 12, style: .continuous)
+          RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(Color.orange.opacity(0.3))
         }
     }
     .buttonStyle(.plain)
-    .frame(height: 56)
     .simultaneousGesture(
       LongPressGesture(minimumDuration: 0.5)
         .onEnded { _ in
@@ -455,11 +491,137 @@ struct ContentView: View {
     }
   }
 
+  // MARK: - Preset Helpers
+  private func isPresetSelected(_ preset: ConfigurableTipPreset) -> Bool {
+    if useCustomTipAmount { return false }
+    return preset.type == .percentage && Int(preset.value) == Int(tipPercentage)
+  }
+
+  private func selectPreset(_ preset: ConfigurableTipPreset) {
+    switch preset.type {
+    case .percentage:
+      tipPercentage = preset.value
+      useCustomTipAmount = false
+    case .fixed:
+      customTipAmount =
+        preset.value.truncatingRemainder(dividingBy: 1) == 0
+        ? String(Int(preset.value))
+        : String(format: "%.2f", preset.value)
+      useCustomTipAmount = true
+    }
+  }
+
+  private func savePreset(_ preset: ConfigurableTipPreset, at index: Int) {
+    var updatedPreset = preset
+    updatedPreset.id = index
+    tipPresets[index] = updatedPreset
+    TipDataManager.shared.tipPresets = tipPresets
+    WidgetCenter.shared.reloadAllTimelines()
+  }
+
   // MARK: - Save to Shared Data
   private func saveToSharedData() {
     TipDataManager.shared.billAmount = billAmount
     TipDataManager.shared.selectedTipPercentage = Int(tipPercentage)
     WidgetCenter.shared.reloadAllTimelines()
+  }
+}
+
+// MARK: - Preset Editor Sheet
+struct PresetEditorSheet: View {
+  @State private var presetType: TipPresetType
+  @State private var presetValue: String
+  @FocusState private var isValueFocused: Bool
+  let presetId: Int
+  let onUpdate: (ConfigurableTipPreset) -> Void
+  let onDismiss: () -> Void
+
+  init(
+    preset: ConfigurableTipPreset,
+    onUpdate: @escaping (ConfigurableTipPreset) -> Void,
+    onDismiss: @escaping () -> Void
+  ) {
+    self.presetId = preset.id
+    self._presetType = State(initialValue: preset.type)
+    self._presetValue = State(
+      initialValue: preset.value.truncatingRemainder(dividingBy: 1) == 0
+        ? String(Int(preset.value))
+        : String(format: "%.1f", preset.value))
+    self.onUpdate = onUpdate
+    self.onDismiss = onDismiss
+  }
+
+  private var currentPreset: ConfigurableTipPreset {
+    ConfigurableTipPreset(
+      id: presetId,
+      type: presetType,
+      value: Double(presetValue) ?? 0
+    )
+  }
+
+  var body: some View {
+    NavigationStack {
+      VStack(spacing: 24) {
+        // Live button preview
+        Text(currentPreset.label)
+          .font(.system(size: 18, weight: .bold, design: .rounded))
+          .foregroundStyle(.white)
+          .frame(width: 80, height: 44)
+          .background {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+              .fill(Color.green)
+          }
+          .animation(.spring(response: 0.2), value: currentPreset.label)
+
+        // Type picker
+        Picker("Type", selection: $presetType) {
+          Text("Percentage (%)").tag(TipPresetType.percentage)
+          Text("Fixed Amount ($)").tag(TipPresetType.fixed)
+        }
+        .pickerStyle(.segmented)
+
+        // Value input
+        HStack {
+          Text(presetType == .percentage ? "%" : "$")
+            .font(.system(size: 28, weight: .bold, design: .rounded))
+            .foregroundStyle(.green)
+            .frame(width: 40)
+
+          TextField("0", text: $presetValue)
+            .font(.system(size: 40, weight: .bold, design: .rounded))
+            .keyboardType(.decimalPad)
+            .multilineTextAlignment(.center)
+            .focused($isValueFocused)
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(12)
+
+        Spacer()
+      }
+      .padding()
+      .navigationTitle("Edit Preset")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Done") {
+            onDismiss()
+          }
+          .fontWeight(.semibold)
+        }
+      }
+      .onChange(of: presetType) { _, _ in
+        onUpdate(currentPreset)
+      }
+      .onChange(of: presetValue) { _, _ in
+        onUpdate(currentPreset)
+      }
+      .onAppear {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+          isValueFocused = true
+        }
+      }
+    }
   }
 }
 

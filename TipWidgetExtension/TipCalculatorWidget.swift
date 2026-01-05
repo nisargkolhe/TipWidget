@@ -13,7 +13,7 @@ import WidgetKit
 let widgetAppGroupIdentifier = "group.com.tipwidget.shared"
 
 // MARK: - Tip Preset Type
-enum TipPresetType: String, CaseIterable, AppEnum {
+enum TipPresetType: String, Codable, CaseIterable, AppEnum {
   case percentage = "percentage"
   case fixed = "fixed"
 
@@ -30,17 +30,19 @@ enum TipPresetType: String, CaseIterable, AppEnum {
 }
 
 // MARK: - Configurable Tip Preset
-struct ConfigurableTipPreset: Identifiable, Hashable {
-  let id: Int
-  let type: TipPresetType
-  let value: Double  // percentage (e.g., 18) or dollars (e.g., 5.50 for $5.50)
+struct ConfigurableTipPreset: Identifiable, Hashable, Codable {
+  var id: Int
+  var type: TipPresetType
+  var value: Double  // percentage (e.g., 18) or dollars (e.g., 5.50 for $5.50)
 
   var label: String {
     switch type {
     case .percentage:
-      return "\(Int(value))%"
+      if value.truncatingRemainder(dividingBy: 1) == 0 {
+        return "\(Int(value))%"
+      }
+      return String(format: "%.1f%%", value)
     case .fixed:
-      // Show without decimals if whole number
       if value.truncatingRemainder(dividingBy: 1) == 0 {
         return "$\(Int(value))"
       }
@@ -63,6 +65,8 @@ let defaultTipPresets: [ConfigurableTipPreset] = [
   ConfigurableTipPreset(id: 0, type: .percentage, value: 15.0),
   ConfigurableTipPreset(id: 1, type: .percentage, value: 18.0),
   ConfigurableTipPreset(id: 2, type: .percentage, value: 20.0),
+  ConfigurableTipPreset(id: 3, type: .percentage, value: 22.0),
+  ConfigurableTipPreset(id: 4, type: .percentage, value: 25.0),
 ]
 
 // MARK: - Widget Data Manager
@@ -120,6 +124,24 @@ class WidgetDataManager {
     set {
       defaults?.set(newValue, forKey: "selectedTipValue")
       WidgetCenter.shared.reloadAllTimelines()
+    }
+  }
+
+  // MARK: - Preset Storage (synced with app)
+  var tipPresets: [ConfigurableTipPreset] {
+    get {
+      guard let data = defaults?.data(forKey: "tipPresets"),
+        let presets = try? JSONDecoder().decode([ConfigurableTipPreset].self, from: data)
+      else {
+        return defaultTipPresets
+      }
+      return presets
+    }
+    set {
+      if let data = try? JSONEncoder().encode(newValue) {
+        defaults?.set(data, forKey: "tipPresets")
+        WidgetCenter.shared.reloadAllTimelines()
+      }
     }
   }
 }
@@ -201,7 +223,7 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       billAmountString: WidgetDataManager.shared.billAmountString,
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
-      presets: configuration.presets
+      presets: WidgetDataManager.shared.tipPresets
     )
   }
 
@@ -213,7 +235,7 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       billAmountString: WidgetDataManager.shared.billAmountString,
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
-      presets: configuration.presets
+      presets: WidgetDataManager.shared.tipPresets
     )
     return Timeline(entries: [entry], policy: .never)
   }
@@ -461,10 +483,10 @@ struct InteractiveTipWidgetView: View {
     .clipShape(RoundedRectangle(cornerRadius: 12))
   }
 
-  // MARK: - Tip Selection
+  // MARK: - Tip Selection (show first 3 presets for widget space)
   private var tipSelectionView: some View {
     HStack(spacing: 4) {
-      ForEach(entry.presets) { preset in
+      ForEach(entry.presets.prefix(3)) { preset in
         let isSelected = isPresetSelected(preset)
         let tipAmount = preset.tipAmount(for: entry.billAmount)
         // Hide tip amount for fixed presets or when percentage tip is $0
