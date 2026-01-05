@@ -92,22 +92,40 @@ struct ContentView: View {
         .offset(x: 150, y: 200)
 
       GeometryReader { geo in
-        VStack(spacing: 12) {
-          // MARK: - Calculation Display (fills remaining space)
-          calculationDisplayCard
-            .layoutPriority(0)
+        let isLandscape = geo.size.width > geo.size.height
 
-          // MARK: - Tip Control
-          tipControlCard
-            .layoutPriority(1)
+        if isLandscape {
+          // Landscape: Left (calc + tip) | Right (numpad)
+          HStack(spacing: 12) {
+            // Left side
+            VStack(spacing: 12) {
+              calculationDisplayCard
+              tipControlCard
+            }
+            .frame(width: geo.size.width * 0.5 - 20)
 
-          // MARK: - Numpad (40% of screen height)
-          numpadView
-            .frame(height: geo.size.height * 0.35)
-            .layoutPriority(1)
+            // Right side - Numpad
+            numpadView
+              .frame(maxWidth: .infinity, maxHeight: .infinity)
+          }
+          .padding(.horizontal, 16)
+          .padding(.vertical, 12)
+        } else {
+          // Portrait: Vertical stack
+          VStack(spacing: 12) {
+            calculationDisplayCard
+              .layoutPriority(0)
+
+            tipControlCard
+              .layoutPriority(1)
+
+            numpadView
+              .frame(height: geo.size.height * 0.35)
+              .layoutPriority(1)
+          }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 16)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
       }
     }
     .onChange(of: billAmount) { _, _ in saveToSharedData() }
