@@ -25,7 +25,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "506AA2F62F0AF385005490E8"
-               BuildableName = "TipWidget.app"
+               BuildableName = "TipsyTipWidget.app"
                BlueprintName = "TipWidget"
                ReferencedContainer = "container:TipWidget.xcodeproj">
             </BuildableReference>
@@ -78,7 +78,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "506AA2F62F0AF385005490E8"
-            BuildableName = "TipWidget.app"
+            BuildableName = "TipsyTipWidget.app"
             BlueprintName = "TipWidget"
             ReferencedContainer = "container:TipWidget.xcodeproj">
          </BuildableReference>
@@ -95,7 +95,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "506AA2F62F0AF385005490E8"
-            BuildableName = "TipWidget.app"
+            BuildableName = "TipsyTipWidget.app"
             BlueprintName = "TipWidget"
             ReferencedContainer = "container:TipWidget.xcodeproj">
          </BuildableReference>
