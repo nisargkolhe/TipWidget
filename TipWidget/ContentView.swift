@@ -273,6 +273,7 @@ struct ContentView: View {
             .foregroundStyle(editingField == .bill ? .white : .white.opacity(0.6))
             .minimumScaleFactor(0.5)
             .lineLimit(1)
+            .contentTransition(.numericText())
           if editingField == .bill {
             Rectangle()
               .fill(Color.green)
@@ -306,12 +307,15 @@ struct ContentView: View {
               .foregroundStyle(editingField == .tip ? .green : .green.opacity(0.6))
               .minimumScaleFactor(0.5)
               .lineLimit(1)
+              .contentTransition(.numericText())
           } else {
             Text(tipAmount.asCurrencyCompact)
               .font(.system(size: amountSize, weight: .bold, design: .monospaced))
               .foregroundStyle(.green.opacity(0.8))
               .minimumScaleFactor(0.5)
               .lineLimit(1)
+              .contentTransition(.numericText())
+              .animation(.spring(response: 0.2, dampingFraction: 0.8), value: tipAmount)
           }
           if editingField == .tip && useCustomTipAmount {
             Rectangle()
@@ -348,6 +352,8 @@ struct ContentView: View {
             .foregroundStyle(.white)
             .minimumScaleFactor(0.5)
             .lineLimit(1)
+            .contentTransition(.numericText())
+            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: totalAmount)
         }
         .padding(.vertical, verticalPadding)
 
@@ -382,10 +388,10 @@ struct ContentView: View {
 
       if useCustomTipAmount {
         // Custom tip hint
-        Text("Enter a fixed amount.")
-          .font(.system(size: 13, weight: .medium, design: .rounded))
+        Text("Enter a fixed tip above.")
+          .font(.system(size: 14, weight: .medium, design: .rounded))
           .foregroundStyle(.white.opacity(0.5))
-          .frame(maxWidth: .infinity)
+          .frame(maxWidth: .infinity, minHeight: 31)
       } else {
         // Percentage display and slider
         HStack(spacing: 0) {
@@ -592,11 +598,13 @@ struct ContentView: View {
   }
 
   private func updateCurrentString(_ value: String) {
-    switch editingField {
-    case .bill:
-      billAmountString = value
-    case .tip:
-      customTipAmount = value
+      withAnimation(.spring(response: 0.3, dampingFraction: 0.8, blendDuration: 2)) {
+      switch editingField {
+      case .bill:
+        billAmountString = value
+      case .tip:
+        customTipAmount = value
+      }
     }
   }
 

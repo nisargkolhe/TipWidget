@@ -438,6 +438,7 @@ struct InteractiveTipWidgetView: View {
         HStack(spacing: 6) {
           Text("$\(entry.displayAmount)")
             .font(.system(size: 24, weight: .bold, design: .rounded))
+            .contentTransition(.numericText())
           Text("Bill")
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(.secondary)
@@ -451,6 +452,7 @@ struct InteractiveTipWidgetView: View {
           Text(entry.tipAmount.widgetCurrencyCompact)
             .font(.system(size: 24, weight: .bold, design: .rounded))
             .foregroundStyle(.green)
+            .contentTransition(.numericText())
           Text("Tip")
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(.secondary)
@@ -474,6 +476,7 @@ struct InteractiveTipWidgetView: View {
           .font(.system(size: 36, weight: .heavy, design: .rounded))
           .minimumScaleFactor(0.5)
           .lineLimit(1)
+          .contentTransition(.numericText())
       }
       .frame(maxWidth: .infinity, alignment: .center)
     }
@@ -504,6 +507,7 @@ struct InteractiveTipWidgetView: View {
                 .font(.caption2)
                 .foregroundStyle(isSelected ? Color.blue.opacity(0.8) : .secondary)
                 .minimumScaleFactor(0.8)
+                .contentTransition(.numericText())
             }
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
