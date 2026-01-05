@@ -345,25 +345,27 @@ struct InteractiveTipWidgetView: View {
   private var tipSelectionView: some View {
     HStack(spacing: 4) {
       ForEach(widgetTipPresets) { preset in
+        let isSelected = entry.tipPercentage == preset.percentage
         Button(intent: SelectTipPercentageIntent(percentage: preset.percentage)) {
           VStack(spacing: 1) {
             Text(preset.label)
               .font(.caption)
               .fontWeight(.bold)
+              .foregroundStyle(isSelected ? Color.blue : .primary)
             Text((entry.billAmount * preset.decimal).widgetCurrencyCompact)
               .font(.caption2)
-              .foregroundStyle(
-                entry.tipPercentage == preset.percentage ? .white.opacity(0.8) : .secondary)
+              .foregroundStyle(isSelected ? Color.blue.opacity(0.8) : .secondary)
           }
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
           .background(
-            entry.tipPercentage == preset.percentage ? Color.blue : Color.secondary.opacity(0.15)
+            RoundedRectangle(cornerRadius: 8)
+              .fill(Color.primary.opacity(0.1))
+              .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                  .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 2)
+              )
           )
-          .foregroundStyle(
-            entry.tipPercentage == preset.percentage ? .white : .primary
-          )
-          .clipShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
       }
