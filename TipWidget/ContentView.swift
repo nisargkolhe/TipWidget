@@ -377,10 +377,19 @@ struct ContentView: View {
         .padding(.vertical, verticalPadding)
         .contentShape(Rectangle())
         .onTapGesture {
-          if useCustomTipAmount {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-              editingField = .tip
+          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            if !useCustomTipAmount {
+              // Convert current percentage tip to custom amount
+              let currentTip = tipAmount
+              customTipAmount =
+                currentTip > 0
+                ? (currentTip.truncatingRemainder(dividingBy: 1) == 0
+                  ? String(Int(currentTip))
+                  : String(format: "%.2f", currentTip))
+                : ""
+              useCustomTipAmount = true
             }
+            editingField = .tip
           }
         }
         .contextMenu {
