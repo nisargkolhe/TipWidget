@@ -58,12 +58,75 @@ let defaultTipPresets: [ConfigurableTipPreset] = [
   ConfigurableTipPreset(id: 4, type: .percentage, value: 25),
 ]
 
+// MARK: - Color Theme
+enum ColorTheme: String, Codable, CaseIterable, Identifiable {
+  case green
+  case blue
+  case purple
+  case orange
+  case pink
+  case teal
+
+  var id: String { rawValue }
+
+  var displayName: String {
+    switch self {
+    case .green: return "Mint"
+    case .blue: return "Ocean"
+    case .purple: return "Lavender"
+    case .orange: return "Sunset"
+    case .pink: return "Rose"
+    case .teal: return "Teal"
+    }
+  }
+
+  var accentColor: Color {
+    switch self {
+    case .green: return Color.green
+    case .blue: return Color.blue
+    case .purple: return Color.purple
+    case .orange: return Color.orange
+    case .pink: return Color.pink
+    case .teal: return Color.teal
+    }
+  }
+
+  var backgroundGradientStart: Color {
+    switch self {
+    case .green: return Color(red: 0.08, green: 0.08, blue: 0.14)
+    case .blue: return Color(red: 0.06, green: 0.08, blue: 0.16)
+    case .purple: return Color(red: 0.10, green: 0.06, blue: 0.16)
+    case .orange: return Color(red: 0.14, green: 0.08, blue: 0.06)
+    case .pink: return Color(red: 0.14, green: 0.06, blue: 0.10)
+    case .teal: return Color(red: 0.06, green: 0.10, blue: 0.12)
+    }
+  }
+
+  var backgroundGradientEnd: Color {
+    switch self {
+    case .green: return Color(red: 0.04, green: 0.04, blue: 0.10)
+    case .blue: return Color(red: 0.03, green: 0.04, blue: 0.12)
+    case .purple: return Color(red: 0.06, green: 0.03, blue: 0.12)
+    case .orange: return Color(red: 0.10, green: 0.04, blue: 0.03)
+    case .pink: return Color(red: 0.10, green: 0.03, blue: 0.06)
+    case .teal: return Color(red: 0.03, green: 0.06, blue: 0.08)
+    }
+  }
+
+  var decorativeBlurColor: Color {
+    accentColor.opacity(0.15)
+  }
+}
+
 // MARK: - Shared User Defaults Keys
 enum SharedKeys {
   static let billAmount = "billAmount"
   static let selectedTipPercentage = "selectedTipPercentage"
   static let splitCount = "splitCount"
   static let tipPresets = "tipPresets"
+  static let lastPresetType = "lastPresetType"
+  static let lastPresetValue = "lastPresetValue"
+  static let colorTheme = "colorTheme"
 }
 
 // MARK: - Shared Data Manager
@@ -114,6 +177,51 @@ class TipDataManager {
     guard index >= 0 && index < presets.count else { return }
     presets[index] = preset
     tipPresets = presets
+  }
+
+  // MARK: - Last Selected Preset
+  var lastPresetType: TipPresetType {
+    get {
+      guard let rawValue = defaults?.string(forKey: SharedKeys.lastPresetType),
+        let type = TipPresetType(rawValue: rawValue)
+      else {
+        return .percentage
+      }
+      return type
+    }
+    set {
+      defaults?.set(newValue.rawValue, forKey: SharedKeys.lastPresetType)
+    }
+  }
+
+  var lastPresetValue: Double {
+    get {
+      let value = defaults?.double(forKey: SharedKeys.lastPresetValue) ?? 0
+      return value == 0 ? 18 : value  // Default to 18%
+    }
+    set {
+      defaults?.set(newValue, forKey: SharedKeys.lastPresetValue)
+    }
+  }
+
+  func saveLastPreset(type: TipPresetType, value: Double) {
+    lastPresetType = type
+    lastPresetValue = value
+  }
+
+  // MARK: - Color Theme
+  var colorTheme: ColorTheme {
+    get {
+      guard let rawValue = defaults?.string(forKey: SharedKeys.colorTheme),
+        let theme = ColorTheme(rawValue: rawValue)
+      else {
+        return .green
+      }
+      return theme
+    }
+    set {
+      defaults?.set(newValue.rawValue, forKey: SharedKeys.colorTheme)
+    }
   }
 }
 

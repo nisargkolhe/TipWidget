@@ -57,9 +57,18 @@ struct ContentView: View {
   @EnvironmentObject var widgetLaunchData: WidgetLaunchData
 
   @State private var billAmountString: String = ""
-  @State private var tipPercentage: Double = 18
-  @State private var customTipAmount: String = ""
-  @State private var useCustomTipAmount: Bool = false
+  @State private var tipPercentage: Double = TipDataManager.shared.lastPresetValue
+  @State private var customTipAmount: String = {
+    let manager = TipDataManager.shared
+    if manager.lastPresetType == .fixed {
+      let value = manager.lastPresetValue
+      return value.truncatingRemainder(dividingBy: 1) == 0
+        ? String(Int(value))
+        : String(format: "%.2f", value)
+    }
+    return ""
+  }()
+  @State private var useCustomTipAmount: Bool = TipDataManager.shared.lastPresetType == .fixed
   @State private var editingField: EditingField = .bill
   @State private var cursorVisible: Bool = true
   @Namespace private var cursorAnimation
@@ -74,6 +83,10 @@ struct ContentView: View {
 
   // Slider dragging state (to avoid constant animation flashing)
   @State private var isSliderDragging: Bool = false
+
+  // Color theme
+  @State private var selectedTheme: ColorTheme = TipDataManager.shared.colorTheme
+  @State private var showThemePicker: Bool = false
 
   private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
 
@@ -138,7 +151,7 @@ struct ContentView: View {
   // MARK: - Blinking Cursor
   private var blinkingCursor: some View {
     Rectangle()
-      .fill(Color.green)
+      .fill(selectedTheme.accentColor)
       .frame(width: 2, height: 28)
       .opacity(cursorVisible ? 1 : 0)
   }
@@ -156,8 +169,8 @@ struct ContentView: View {
       // Background gradient
       LinearGradient(
         colors: [
-          Color(red: 0.08, green: 0.08, blue: 0.14),
-          Color(red: 0.04, green: 0.04, blue: 0.10),
+          selectedTheme.backgroundGradientStart,
+          selectedTheme.backgroundGradientEnd,
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
@@ -166,7 +179,7 @@ struct ContentView: View {
 
       // Decorative blur circles
       Circle()
-        .fill(Color.green.opacity(0.15))
+        .fill(selectedTheme.decorativeBlurColor)
         .frame(width: 300, height: 300)
         .blur(radius: 100)
         .offset(x: -100, y: -300)
@@ -252,10 +265,23 @@ struct ContentView: View {
       .presentationDetents([.height(320)])
       .presentationDragIndicator(.visible)
     }
+    .sheet(isPresented: $showThemePicker) {
+      ThemePickerSheet(
+        selectedTheme: $selectedTheme,
+        onDismiss: {
+          showThemePicker = false
+          TipDataManager.shared.colorTheme = selectedTheme
+          WidgetCenter.shared.reloadAllTimelines()
+        }
+      )
+      .presentationDetents([.height(280)])
+      .presentationDragIndicator(.visible)
+    }
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .active {
-        // Reload presets when app becomes active (in case widget changed them)
+        // Reload presets and theme when app becomes active
         tipPresets = TipDataManager.shared.tipPresets
+        selectedTheme = TipDataManager.shared.colorTheme
       }
     }
     .onChange(of: widgetLaunchData.billAmount) { _, newValue in
@@ -313,7 +339,7 @@ struct ContentView: View {
             .contentTransition(.numericText())
           if editingField == .bill {
             Rectangle()
-              .fill(Color.green)
+              .fill(selectedTheme.accentColor)
               .frame(width: 2, height: cursorHeight)
               .opacity(cursorVisible ? 1 : 0)
               .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
@@ -348,7 +374,7 @@ struct ContentView: View {
           if useCustomTipAmount {
             Text("$\(displayCustomTipAmount)")
               .font(.system(size: amountSize, weight: .bold, design: .rounded))
-              .foregroundStyle(editingField == .tip ? .green : .green.opacity(0.6))
+              .foregroundStyle(editingField == .tip ? selectedTheme.accentColor : selectedTheme.accentColor.opacity(0.6))
               .minimumScaleFactor(0.5)
               .lineLimit(1)
               .contentTransition(.numericText())
@@ -358,7 +384,7 @@ struct ContentView: View {
           } else {
             Text(tipAmount.asCurrencyCompact)
               .font(.system(size: amountSize, weight: .bold, design: .rounded))
-              .foregroundStyle(.green.opacity(0.8))
+              .foregroundStyle(selectedTheme.accentColor.opacity(0.8))
               .minimumScaleFactor(0.5)
               .lineLimit(1)
               .contentTransition(.numericText())
@@ -368,7 +394,7 @@ struct ContentView: View {
           }
           if editingField == .tip && useCustomTipAmount {
             Rectangle()
-              .fill(Color.green)
+              .fill(selectedTheme.accentColor)
               .frame(width: 2, height: cursorHeight)
               .opacity(cursorVisible ? 1 : 0)
               .matchedGeometryEffect(id: "cursor", in: cursorAnimation)
@@ -473,7 +499,7 @@ struct ContentView: View {
           Slider(value: $tipPercentage, in: 0...100, step: 1) { editing in
             isSliderDragging = editing
           }
-          .tint(.green)
+          .tint(selectedTheme.accentColor)
 
           if tipPercentage >= 100 {
             Text("🤑")
@@ -487,7 +513,7 @@ struct ContentView: View {
           } else {
             Text("\(Int(tipPercentage))%")
               .font(.system(size: 24, weight: .bold, design: .rounded))
-              .foregroundStyle(.green)
+              .foregroundStyle(selectedTheme.accentColor)
               .frame(width: 60, alignment: .trailing)
               .contentTransition(.numericText())
           }
@@ -511,7 +537,7 @@ struct ContentView: View {
               .padding(.vertical, 12)
               .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                  .fill(isSelected ? Color.green : Color.white.opacity(0.1))
+                  .fill(isSelected ? selectedTheme.accentColor : Color.white.opacity(0.1))
               }
           }
           .buttonStyle(.plain)
@@ -522,6 +548,22 @@ struct ContentView: View {
               }
           )
         }
+
+        // Theme picker button
+        Button {
+          showThemePicker = true
+        } label: {
+          Image(systemName: "paintpalette.fill")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(selectedTheme.accentColor)
+            .frame(width: 44)
+            .padding(.vertical, 12)
+            .background {
+              RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.white.opacity(0.1))
+            }
+        }
+        .buttonStyle(.plain)
       }
     }
     .padding(12)
@@ -719,6 +761,8 @@ struct ContentView: View {
         : String(format: "%.2f", preset.value)
       useCustomTipAmount = true
     }
+    // Persist the selected preset
+    TipDataManager.shared.saveLastPreset(type: preset.type, value: preset.value)
   }
 
   private func savePreset(_ preset: ConfigurableTipPreset, at index: Int) {
@@ -829,6 +873,74 @@ struct PresetEditorSheet: View {
       .onAppear {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
           isValueFocused = true
+        }
+      }
+    }
+  }
+}
+
+// MARK: - Theme Picker Sheet
+struct ThemePickerSheet: View {
+  @Binding var selectedTheme: ColorTheme
+  let onDismiss: () -> Void
+
+  private let columns = [
+    GridItem(.flexible()),
+    GridItem(.flexible()),
+    GridItem(.flexible()),
+  ]
+
+  var body: some View {
+    NavigationStack {
+      VStack(spacing: 20) {
+        LazyVGrid(columns: columns, spacing: 16) {
+          ForEach(ColorTheme.allCases) { theme in
+            let isSelected = selectedTheme == theme
+            Button {
+              withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                selectedTheme = theme
+              }
+            } label: {
+              VStack(spacing: 8) {
+                Circle()
+                  .fill(theme.accentColor)
+                  .frame(width: 50, height: 50)
+                  .overlay {
+                    if isSelected {
+                      Image(systemName: "checkmark")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(.white)
+                    }
+                  }
+                  .shadow(color: theme.accentColor.opacity(0.4), radius: isSelected ? 8 : 0)
+
+                Text(theme.displayName)
+                  .font(.system(size: 14, weight: .medium, design: .rounded))
+                  .foregroundStyle(isSelected ? theme.accentColor : .primary)
+              }
+              .padding(.vertical, 12)
+              .frame(maxWidth: .infinity)
+              .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                  .fill(isSelected ? theme.accentColor.opacity(0.15) : Color(.systemGray6))
+              }
+            }
+            .buttonStyle(.plain)
+          }
+        }
+        .padding(.horizontal)
+
+        Spacer()
+      }
+      .padding(.top)
+      .navigationTitle("Color Theme")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Done") {
+            onDismiss()
+          }
+          .fontWeight(.semibold)
         }
       }
     }
