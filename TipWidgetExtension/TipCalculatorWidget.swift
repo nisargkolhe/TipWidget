@@ -12,6 +12,51 @@ import WidgetKit
 // MARK: - Shared Constants
 let widgetAppGroupIdentifier = "group.com.tipwidget.shared"
 
+// MARK: - Color Theme (duplicated for widget target)
+enum ColorTheme: String, Codable, CaseIterable, Identifiable {
+  case green
+  case blue
+  case purple
+  case orange
+  case pink
+  case teal
+
+  var id: String { rawValue }
+
+  var displayName: String {
+    switch self {
+    case .green: return "Mint"
+    case .blue: return "Ocean"
+    case .purple: return "Lavender"
+    case .orange: return "Sunset"
+    case .pink: return "Rose"
+    case .teal: return "Teal"
+    }
+  }
+
+  var accentColor: Color {
+    switch self {
+    case .green: return Color.green
+    case .blue: return Color.blue
+    case .purple: return Color.purple
+    case .orange: return Color.orange
+    case .pink: return Color.pink
+    case .teal: return Color.teal
+    }
+  }
+
+  var widgetBackgroundColor: Color {
+    switch self {
+    case .green: return Color.green.opacity(0.15)
+    case .blue: return Color.blue.opacity(0.15)
+    case .purple: return Color.purple.opacity(0.15)
+    case .orange: return Color.orange.opacity(0.15)
+    case .pink: return Color.pink.opacity(0.15)
+    case .teal: return Color.teal.opacity(0.15)
+    }
+  }
+}
+
 // MARK: - Tip Preset Type
 enum TipPresetType: String, Codable, CaseIterable, AppEnum {
   case percentage = "percentage"
@@ -144,6 +189,22 @@ class WidgetDataManager {
       }
     }
   }
+
+  // MARK: - Color Theme
+  var colorTheme: ColorTheme {
+    get {
+      guard let rawValue = defaults?.string(forKey: "colorTheme"),
+        let theme = ColorTheme(rawValue: rawValue)
+      else {
+        return .green
+      }
+      return theme
+    }
+    set {
+      defaults?.set(newValue.rawValue, forKey: "colorTheme")
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+  }
 }
 
 // MARK: - Currency Extension
@@ -211,7 +272,8 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       billAmountString: "50.00",
       selectedTipType: "percentage",
       selectedTipValue: 18.0,
-      presets: defaultTipPresets
+      presets: defaultTipPresets,
+      colorTheme: .green
     )
   }
 
@@ -226,7 +288,8 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       billAmountString: WidgetDataManager.shared.billAmountString,
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
-      presets: WidgetDataManager.shared.tipPresets
+      presets: WidgetDataManager.shared.tipPresets,
+      colorTheme: WidgetDataManager.shared.colorTheme
     )
   }
 
@@ -241,7 +304,8 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       billAmountString: WidgetDataManager.shared.billAmountString,
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
-      presets: WidgetDataManager.shared.tipPresets
+      presets: WidgetDataManager.shared.tipPresets,
+      colorTheme: WidgetDataManager.shared.colorTheme
     )
     return Timeline(entries: [entry], policy: .never)
   }
@@ -269,6 +333,7 @@ struct TipWidgetEntry: TimelineEntry {
   let selectedTipType: String
   let selectedTipValue: Double
   let presets: [ConfigurableTipPreset]
+  let colorTheme: ColorTheme
 
   var billAmount: Double {
     Double(billAmountString) ?? 0
@@ -486,7 +551,7 @@ struct InteractiveTipWidgetView: View {
             .foregroundStyle(.secondary)
           Text(entry.tipAmount.widgetCurrencyCompact)
             .font(.system(size: 24, weight: .bold, design: .rounded))
-            .foregroundStyle(.green)
+            .foregroundStyle(entry.colorTheme.accentColor)
             .contentTransition(.numericText())
           Text("Tip")
             .font(.system(size: 12, weight: .medium))
@@ -517,7 +582,7 @@ struct InteractiveTipWidgetView: View {
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 12)
-    .background(Color.primary.opacity(0.05))
+    .background(entry.colorTheme.widgetBackgroundColor)
     .clipShape(RoundedRectangle(cornerRadius: 12))
   }
 
@@ -535,12 +600,12 @@ struct InteractiveTipWidgetView: View {
             Text(preset.label)
               .font(.caption)
               .fontWeight(.bold)
-              .foregroundStyle(isSelected ? Color.blue : .primary)
+              .foregroundStyle(isSelected ? entry.colorTheme.accentColor : .primary)
               .minimumScaleFactor(0.8)
             if showTipAmount {
               Text(tipAmount.widgetCurrencyCompact)
                 .font(.caption2)
-                .foregroundStyle(isSelected ? Color.blue.opacity(0.8) : .secondary)
+                .foregroundStyle(isSelected ? entry.colorTheme.accentColor.opacity(0.8) : .secondary)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
             }
@@ -551,7 +616,7 @@ struct InteractiveTipWidgetView: View {
               .fill(Color.primary.opacity(0.1))
               .overlay(
                 RoundedRectangle(cornerRadius: 8)
-                  .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 2)
+                  .stroke(isSelected ? entry.colorTheme.accentColor : Color.clear, lineWidth: 2)
               )
           )
         }
@@ -662,13 +727,15 @@ struct InteractiveTipWidgetView: View {
     billAmountString: "85.50",
     selectedTipType: "percentage",
     selectedTipValue: 18.0,
-    presets: defaultTipPresets
+    presets: defaultTipPresets,
+    colorTheme: .green
   )
   TipWidgetEntry(
     date: Date(),
     billAmountString: "",
     selectedTipType: "percentage",
     selectedTipValue: 18.0,
-    presets: defaultTipPresets
+    presets: defaultTipPresets,
+    colorTheme: .blue
   )
 }
