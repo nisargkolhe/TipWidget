@@ -198,8 +198,7 @@ struct ContentView: View {
           // Toolbar
           toolbarView
             .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
+            .padding(.bottom, 8)
 
           if isLandscape {
             // Landscape: Left (calc + tip) | Right (numpad)
@@ -333,16 +332,12 @@ struct ContentView: View {
       Button {
         showThemePicker = true
       } label: {
-        Image(systemName: "paintpalette.fill")
-          .font(.system(size: 20, weight: .semibold))
-          .foregroundStyle(selectedTheme.accentColor)
-          .frame(width: 44, height: 44)
-          .background {
-            Circle()
-              .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
-          }
+          Label("Home", systemImage: "paintpalette.fill")
+                             .labelStyle(.iconOnly)
+                    .foregroundStyle(selectedTheme.accentColor)
+                    .frame(width: 44, height: 44)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.borderless)
     }
   }
 
