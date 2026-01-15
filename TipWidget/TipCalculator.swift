@@ -60,61 +60,149 @@ let defaultTipPresets: [ConfigurableTipPreset] = [
 
 // MARK: - Color Theme
 enum ColorTheme: String, Codable, CaseIterable, Identifiable {
+  case defaultTheme = "default"
   case green
   case blue
   case purple
   case orange
   case pink
   case teal
+  case blush
 
   var id: String { rawValue }
 
   var displayName: String {
     switch self {
+    case .defaultTheme: return "Default"
     case .green: return "Mint"
     case .blue: return "Ocean"
     case .purple: return "Lavender"
     case .orange: return "Sunset"
     case .pink: return "Rose"
     case .teal: return "Teal"
+    case .blush: return "Blush"
     }
   }
 
   var accentColor: Color {
     switch self {
+    case .defaultTheme: return Color.green
     case .green: return Color.green
     case .blue: return Color.blue
     case .purple: return Color.purple
     case .orange: return Color.orange
     case .pink: return Color.pink
     case .teal: return Color.teal
+    case .blush: return Color(red: 0.95, green: 0.55, blue: 0.65)
     }
   }
 
-  var backgroundGradientStart: Color {
-    switch self {
-    case .green: return Color(red: 0.08, green: 0.08, blue: 0.14)
-    case .blue: return Color(red: 0.06, green: 0.08, blue: 0.16)
-    case .purple: return Color(red: 0.10, green: 0.06, blue: 0.16)
-    case .orange: return Color(red: 0.14, green: 0.08, blue: 0.06)
-    case .pink: return Color(red: 0.14, green: 0.06, blue: 0.10)
-    case .teal: return Color(red: 0.06, green: 0.10, blue: 0.12)
+  /// Whether this theme follows system appearance
+  var isSystemTheme: Bool {
+    self == .defaultTheme
+  }
+
+  func backgroundGradientStart(for colorScheme: ColorScheme) -> Color {
+    if colorScheme == .light {
+      // Light mode backgrounds for all themes
+      switch self {
+      case .defaultTheme: return Color(red: 0.95, green: 0.95, blue: 0.97)
+      case .green: return Color(red: 0.92, green: 0.97, blue: 0.94)
+      case .blue: return Color(red: 0.92, green: 0.95, blue: 0.98)
+      case .purple: return Color(red: 0.95, green: 0.92, blue: 0.98)
+      case .orange: return Color(red: 0.98, green: 0.95, blue: 0.92)
+      case .pink: return Color(red: 0.98, green: 0.92, blue: 0.95)
+      case .teal: return Color(red: 0.92, green: 0.97, blue: 0.97)
+      case .blush: return Color(red: 0.98, green: 0.93, blue: 0.95)
+      }
+    } else {
+      // Dark mode backgrounds
+      switch self {
+      case .defaultTheme: return Color(red: 0.08, green: 0.08, blue: 0.14)
+      case .green: return Color(red: 0.08, green: 0.08, blue: 0.14)
+      case .blue: return Color(red: 0.06, green: 0.08, blue: 0.16)
+      case .purple: return Color(red: 0.10, green: 0.06, blue: 0.16)
+      case .orange: return Color(red: 0.14, green: 0.08, blue: 0.06)
+      case .pink: return Color(red: 0.14, green: 0.06, blue: 0.10)
+      case .teal: return Color(red: 0.06, green: 0.10, blue: 0.12)
+      case .blush: return Color(red: 0.16, green: 0.08, blue: 0.12)
+      }
     }
   }
 
-  var backgroundGradientEnd: Color {
-    switch self {
-    case .green: return Color(red: 0.04, green: 0.04, blue: 0.10)
-    case .blue: return Color(red: 0.03, green: 0.04, blue: 0.12)
-    case .purple: return Color(red: 0.06, green: 0.03, blue: 0.12)
-    case .orange: return Color(red: 0.10, green: 0.04, blue: 0.03)
-    case .pink: return Color(red: 0.10, green: 0.03, blue: 0.06)
-    case .teal: return Color(red: 0.03, green: 0.06, blue: 0.08)
+  func backgroundGradientEnd(for colorScheme: ColorScheme) -> Color {
+    if colorScheme == .light {
+      // Light mode gradient ends
+      switch self {
+      case .defaultTheme: return Color(red: 0.92, green: 0.92, blue: 0.96)
+      case .green: return Color(red: 0.88, green: 0.95, blue: 0.90)
+      case .blue: return Color(red: 0.88, green: 0.92, blue: 0.96)
+      case .purple: return Color(red: 0.92, green: 0.88, blue: 0.96)
+      case .orange: return Color(red: 0.96, green: 0.92, blue: 0.88)
+      case .pink: return Color(red: 0.96, green: 0.88, blue: 0.92)
+      case .teal: return Color(red: 0.88, green: 0.95, blue: 0.95)
+      case .blush: return Color(red: 0.96, green: 0.90, blue: 0.93)
+      }
+    } else {
+      // Dark mode gradient ends
+      switch self {
+      case .defaultTheme: return Color(red: 0.04, green: 0.04, blue: 0.10)
+      case .green: return Color(red: 0.04, green: 0.04, blue: 0.10)
+      case .blue: return Color(red: 0.03, green: 0.04, blue: 0.12)
+      case .purple: return Color(red: 0.06, green: 0.03, blue: 0.12)
+      case .orange: return Color(red: 0.10, green: 0.04, blue: 0.03)
+      case .pink: return Color(red: 0.10, green: 0.03, blue: 0.06)
+      case .teal: return Color(red: 0.03, green: 0.06, blue: 0.08)
+      case .blush: return Color(red: 0.12, green: 0.04, blue: 0.08)
+      }
     }
   }
 
-  var decorativeBlurColor: Color {
-    accentColor.opacity(0.15)
+  func decorativeBlurColor(for colorScheme: ColorScheme) -> Color {
+    if colorScheme == .light {
+      return accentColor.opacity(0.25)
+    }
+    return accentColor.opacity(0.15)
+  }
+
+  /// Whether this theme uses light appearance (for text colors, etc.)
+  func isLightAppearance(for colorScheme: ColorScheme) -> Bool {
+    colorScheme == .light
+  }
+
+  /// Primary text color
+  func primaryTextColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black : Color.white
+  }
+
+  /// Secondary text color (for labels, hints)
+  func secondaryTextColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black.opacity(0.6) : Color.white.opacity(0.7)
+  }
+
+  /// Tertiary text color (for inactive/dim text)
+  func tertiaryTextColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black.opacity(0.4) : Color.white.opacity(0.4)
+  }
+
+  /// Card background color
+  func cardBackgroundColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black.opacity(0.04) : Color.white.opacity(0.06)
+  }
+
+  /// Card border color
+  func cardBorderColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black.opacity(0.08) : Color.white.opacity(0.1)
+  }
+
+  /// Divider color
+  func dividerColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black.opacity(0.15) : Color.white.opacity(0.2)
+  }
+
+  /// Button background color
+  func buttonBackgroundColor(for colorScheme: ColorScheme) -> Color {
+    isLightAppearance(for: colorScheme) ? Color.black.opacity(0.06) : Color.white.opacity(0.1)
   }
 }
 
