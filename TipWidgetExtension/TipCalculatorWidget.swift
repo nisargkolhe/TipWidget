@@ -14,46 +14,103 @@ let widgetAppGroupIdentifier = "group.com.tipwidget.shared"
 
 // MARK: - Color Theme (duplicated for widget target)
 enum ColorTheme: String, Codable, CaseIterable, Identifiable {
+  case defaultTheme = "default"
   case green
   case blue
   case purple
   case orange
   case pink
   case teal
+  case blush
 
   var id: String { rawValue }
 
   var displayName: String {
     switch self {
+    case .defaultTheme: return "Default"
     case .green: return "Mint"
     case .blue: return "Ocean"
     case .purple: return "Lavender"
     case .orange: return "Sunset"
     case .pink: return "Rose"
     case .teal: return "Teal"
+    case .blush: return "Blush"
     }
   }
 
   var accentColor: Color {
     switch self {
+    case .defaultTheme: return Color.green
     case .green: return Color.green
     case .blue: return Color.blue
     case .purple: return Color.purple
     case .orange: return Color.orange
     case .pink: return Color.pink
     case .teal: return Color.teal
+    case .blush: return Color(red: 0.95, green: 0.55, blue: 0.65)
     }
   }
 
   var widgetBackgroundColor: Color {
-    switch self {
-    case .green: return Color.green.opacity(0.15)
-    case .blue: return Color.blue.opacity(0.15)
-    case .purple: return Color.purple.opacity(0.15)
-    case .orange: return Color.orange.opacity(0.15)
-    case .pink: return Color.pink.opacity(0.15)
-    case .teal: return Color.teal.opacity(0.15)
+    if self == .defaultTheme {
+      return Color(UIColor.secondarySystemBackground)
     }
+    return accentColor.opacity(0.15)
+  }
+
+  var widgetBackgroundGradient: LinearGradient {
+    if self == .defaultTheme {
+      // No gradient for default theme - use plain system background
+      return LinearGradient(
+        colors: [Color(UIColor.systemBackground)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+      )
+    }
+    return LinearGradient(
+      colors: [
+        accentColor.opacity(0.25),
+        accentColor.opacity(0.08)
+      ],
+      startPoint: .topLeading,
+      endPoint: .bottomTrailing
+    )
+  }
+
+  var numpadButtonColor: Color {
+    if self == .defaultTheme {
+      return Color(UIColor.secondarySystemBackground)
+    }
+    return accentColor.opacity(0.12)
+  }
+
+  var numpadButtonHighlight: Color {
+    if self == .defaultTheme {
+      return Color(UIColor.tertiarySystemBackground)
+    }
+    return accentColor.opacity(0.25)
+  }
+
+  var numpadButtonBorderColor: Color {
+    if self == .defaultTheme {
+      return Color(UIColor.separator)
+    }
+    return accentColor.opacity(0.3)
+  }
+
+  var primaryTextColor: Color {
+    Color.primary
+  }
+
+  var secondaryTextColor: Color {
+    Color.secondary
+  }
+
+  var numpadTextColor: Color {
+    if self == .defaultTheme {
+      return Color.primary
+    }
+    return accentColor
   }
 }
 
@@ -489,7 +546,9 @@ struct TipCalculatorInteractiveWidget: Widget {
       kind: kind, intent: TipWidgetConfigurationIntent.self, provider: TipWidgetProvider()
     ) { entry in
       InteractiveTipWidgetView(entry: entry)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) {
+          entry.colorTheme.widgetBackgroundGradient
+        }
     }
     .configurationDisplayName("Tip Calculator")
     .description("Calculate tips directly from your home screen with a full numpad.")
@@ -538,24 +597,25 @@ struct InteractiveTipWidgetView: View {
         HStack(spacing: 6) {
           Text("$\(entry.displayAmount)")
             .font(.system(size: 24, weight: .bold, design: .rounded))
+            .foregroundStyle(entry.colorTheme.primaryTextColor)
             .contentTransition(.numericText())
           Text("Bill")
             .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(entry.colorTheme.secondaryTextColor)
         }
 
         // Tip row with + prefix
         HStack(spacing: 6) {
           Text("+")
             .font(.system(size: 24, weight: .bold, design: .rounded))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(entry.colorTheme.secondaryTextColor)
           Text(entry.tipAmount.widgetCurrencyCompact)
             .font(.system(size: 24, weight: .bold, design: .rounded))
             .foregroundStyle(entry.colorTheme.accentColor)
             .contentTransition(.numericText())
           Text("Tip")
             .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(entry.colorTheme.secondaryTextColor)
         }
       }
       .minimumScaleFactor(0.5)
@@ -565,15 +625,16 @@ struct InteractiveTipWidgetView: View {
       // Equals sign
       Text("=")
         .font(.system(size: 28, weight: .bold, design: .rounded))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(entry.colorTheme.secondaryTextColor)
 
       // Right side: Big Total
       VStack(spacing: 2) {
         Text("Total")
           .font(.system(size: 12, weight: .medium))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(entry.colorTheme.secondaryTextColor)
         Text(entry.totalAmount.widgetCurrencyCompact)
           .font(.system(size: 36, weight: .heavy, design: .rounded))
+          .foregroundStyle(entry.colorTheme.primaryTextColor)
           .minimumScaleFactor(0.5)
           .lineLimit(1)
           .contentTransition(.numericText())
@@ -600,23 +661,23 @@ struct InteractiveTipWidgetView: View {
             Text(preset.label)
               .font(.caption)
               .fontWeight(.bold)
-              .foregroundStyle(isSelected ? entry.colorTheme.accentColor : .primary)
+              .foregroundStyle(isSelected ? .white : entry.colorTheme.accentColor)
               .minimumScaleFactor(0.8)
             if showTipAmount {
               Text(tipAmount.widgetCurrencyCompact)
                 .font(.caption2)
-                .foregroundStyle(isSelected ? entry.colorTheme.accentColor.opacity(0.8) : .secondary)
+                .foregroundStyle(isSelected ? .white.opacity(0.8) : .secondary)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
             }
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .background(
-            RoundedRectangle(cornerRadius: 8)
-              .fill(Color.primary.opacity(0.1))
+            RoundedRectangle(cornerRadius: 10)
+              .fill(isSelected ? entry.colorTheme.accentColor : entry.colorTheme.numpadButtonColor)
               .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                  .stroke(isSelected ? entry.colorTheme.accentColor : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 10)
+                  .stroke(entry.colorTheme.accentColor.opacity(isSelected ? 0 : 0.3), lineWidth: 1)
               )
           )
         }
@@ -669,9 +730,14 @@ struct InteractiveTipWidgetView: View {
       Text(digit)
         .font(.title2)
         .fontWeight(.semibold)
+        .foregroundStyle(entry.colorTheme.numpadTextColor)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.primary.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background(entry.colorTheme.numpadButtonColor)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(
+          RoundedRectangle(cornerRadius: 10)
+            .stroke(entry.colorTheme.numpadButtonBorderColor, lineWidth: 1)
+        )
     }
     .buttonStyle(.plain)
   }
@@ -687,9 +753,14 @@ struct InteractiveTipWidgetView: View {
         Text("C")
           .font(.title2)
           .fontWeight(.semibold)
+          .foregroundStyle(.red)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(Color.red.opacity(0.2))
-          .clipShape(RoundedRectangle(cornerRadius: 8))
+          .background(Color.red.opacity(0.15))
+          .clipShape(RoundedRectangle(cornerRadius: 10))
+          .overlay(
+            RoundedRectangle(cornerRadius: 10)
+              .stroke(Color.red.opacity(0.3), lineWidth: 1)
+          )
       }
       .buttonStyle(.plain)
     } else {
@@ -698,9 +769,14 @@ struct InteractiveTipWidgetView: View {
         Text(".")
           .font(.title)
           .fontWeight(.bold)
+          .foregroundStyle(entry.colorTheme.numpadTextColor)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(Color.primary.opacity(0.1))
-          .clipShape(RoundedRectangle(cornerRadius: 8))
+          .background(entry.colorTheme.numpadButtonColor)
+          .clipShape(RoundedRectangle(cornerRadius: 10))
+          .overlay(
+            RoundedRectangle(cornerRadius: 10)
+              .stroke(entry.colorTheme.numpadButtonBorderColor, lineWidth: 1)
+          )
       }
       .buttonStyle(.plain)
     }
@@ -710,9 +786,14 @@ struct InteractiveTipWidgetView: View {
     Button(intent: DeleteDigitIntent()) {
       Image(systemName: "delete.left.fill")
         .font(.title3)
+        .foregroundStyle(.orange)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.orange.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background(Color.orange.opacity(0.15))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(
+          RoundedRectangle(cornerRadius: 10)
+            .stroke(Color.orange.opacity(0.3), lineWidth: 1)
+        )
     }
     .buttonStyle(.plain)
   }
@@ -728,14 +809,62 @@ struct InteractiveTipWidgetView: View {
     selectedTipType: "percentage",
     selectedTipValue: 18.0,
     presets: defaultTipPresets,
+    colorTheme: .defaultTheme
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
     colorTheme: .green
   )
   TipWidgetEntry(
     date: Date(),
-    billAmountString: "",
+    billAmountString: "85.50",
     selectedTipType: "percentage",
     selectedTipValue: 18.0,
     presets: defaultTipPresets,
     colorTheme: .blue
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
+    colorTheme: .purple
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
+    colorTheme: .orange
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
+    colorTheme: .pink
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
+    colorTheme: .teal
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
+    colorTheme: .blush
   )
 }
