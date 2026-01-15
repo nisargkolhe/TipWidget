@@ -256,6 +256,7 @@ struct ContentView: View {
     .sheet(item: $editingPreset) { preset in
       PresetEditorSheet(
         preset: preset,
+        theme: selectedTheme,
         onUpdate: { updatedPreset in
           savePreset(updatedPreset, at: preset.id)
         },
@@ -784,19 +785,23 @@ struct ContentView: View {
 
 // MARK: - Preset Editor Sheet
 struct PresetEditorSheet: View {
+  @Environment(\.colorScheme) private var colorScheme
   @State private var presetType: TipPresetType
   @State private var presetValue: String
   @FocusState private var isValueFocused: Bool
   let presetId: Int
+  let theme: ColorTheme
   let onUpdate: (ConfigurableTipPreset) -> Void
   let onDismiss: () -> Void
 
   init(
     preset: ConfigurableTipPreset,
+    theme: ColorTheme,
     onUpdate: @escaping (ConfigurableTipPreset) -> Void,
     onDismiss: @escaping () -> Void
   ) {
     self.presetId = preset.id
+    self.theme = theme
     self._presetType = State(initialValue: preset.type)
     self._presetValue = State(
       initialValue: preset.value.truncatingRemainder(dividingBy: 1) == 0
@@ -824,7 +829,7 @@ struct PresetEditorSheet: View {
           .frame(width: 80, height: 44)
           .background {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-              .fill(Color.green)
+              .fill(theme.accentColor)
           }
           .animation(.spring(response: 0.2), value: currentPreset.label)
 
@@ -839,7 +844,7 @@ struct PresetEditorSheet: View {
         HStack {
           Text(presetType == .percentage ? "%" : "$")
             .font(.system(size: 28, weight: .bold, design: .rounded))
-            .foregroundStyle(.green)
+            .foregroundStyle(theme.accentColor)
             .frame(width: 40)
 
           TextField("0", text: $presetValue)
@@ -849,8 +854,12 @@ struct PresetEditorSheet: View {
             .focused($isValueFocused)
         }
         .padding()
-        .background(Color(.systemGray6))
+        .background(theme.cardBackgroundColor(for: colorScheme))
         .cornerRadius(12)
+        .overlay {
+          RoundedRectangle(cornerRadius: 12)
+            .stroke(theme.cardBorderColor(for: colorScheme), lineWidth: 1)
+        }
 
         Spacer()
       }
@@ -863,6 +872,7 @@ struct PresetEditorSheet: View {
             onDismiss()
           }
           .fontWeight(.semibold)
+          .foregroundStyle(theme.accentColor)
         }
       }
       .onChange(of: presetType) { _, _ in
