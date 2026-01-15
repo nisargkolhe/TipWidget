@@ -579,6 +579,15 @@ struct TipCalculatorInteractiveWidget: Widget {
 // MARK: - Interactive Widget View
 struct InteractiveTipWidgetView: View {
   var entry: TipWidgetEntry
+  @Environment(\.widgetRenderingMode) var widgetRenderingMode
+
+  /// Whether the widget is in glass mode (clear or tinted glass on iOS 26+)
+  private var isGlassMode: Bool {
+    if #available(iOS 26.0, *) {
+      return widgetRenderingMode == .accented
+    }
+    return false
+  }
 
   /// URL to pass widget state to the app when tapped
   private var widgetURL: URL? {
@@ -663,8 +672,23 @@ struct InteractiveTipWidgetView: View {
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 12)
-    .background(entry.colorTheme.widgetBackgroundColor)
+    .background(calculationDisplayBackground)
     .clipShape(RoundedRectangle(cornerRadius: 12))
+  }
+
+  @ViewBuilder
+  private var calculationDisplayBackground: some View {
+    if isGlassMode {
+      // Glass mode: transparent with subtle border
+      Color.clear
+        .overlay(
+          RoundedRectangle(cornerRadius: 12)
+            .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+        )
+    } else {
+      // Full color mode: themed background
+      entry.colorTheme.widgetBackgroundColor
+    }
   }
 
   // MARK: - Tip Selection (show first 3 presets for widget space)
@@ -681,30 +705,59 @@ struct InteractiveTipWidgetView: View {
             Text(preset.label)
               .font(.caption)
               .fontWeight(.bold)
-              .foregroundStyle(isSelected ? .white : entry.colorTheme.accentColor)
+              .foregroundStyle(tipPresetTextColor(isSelected: isSelected))
               .minimumScaleFactor(0.8)
             if showTipAmount {
               Text(tipAmount.widgetCurrencyCompact)
                 .font(.caption2)
-                .foregroundStyle(isSelected ? .white.opacity(0.8) : .secondary)
+                .foregroundStyle(tipPresetSecondaryTextColor(isSelected: isSelected))
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
             }
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(
-            RoundedRectangle(cornerRadius: 10)
-              .fill(isSelected ? entry.colorTheme.accentColor : entry.colorTheme.numpadButtonColor)
-              .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                  .stroke(entry.colorTheme.accentColor.opacity(isSelected ? 0 : 0.3), lineWidth: 1)
-              )
-          )
+          .background(tipPresetBackground(isSelected: isSelected))
         }
         .buttonStyle(.plain)
       }
     }
     .frame(height: 44)
+  }
+
+  // MARK: - Glass Mode Helpers for Tip Presets
+  private func tipPresetTextColor(isSelected: Bool) -> Color {
+    if isGlassMode {
+      return isSelected ? .primary : entry.colorTheme.accentColor
+    }
+    return isSelected ? .white : entry.colorTheme.accentColor
+  }
+
+  private func tipPresetSecondaryTextColor(isSelected: Bool) -> Color {
+    if isGlassMode {
+      return isSelected ? .primary.opacity(0.8) : .secondary
+    }
+    return isSelected ? .white.opacity(0.8) : .secondary
+  }
+
+  @ViewBuilder
+  private func tipPresetBackground(isSelected: Bool) -> some View {
+    if isGlassMode {
+      // Glass mode: transparent background with prominent border for selected
+      RoundedRectangle(cornerRadius: 10)
+        .fill(Color.clear)
+        .overlay(
+          RoundedRectangle(cornerRadius: 10)
+            .stroke(entry.colorTheme.accentColor, lineWidth: isSelected ? 2.5 : 1)
+        )
+    } else {
+      // Full color mode: filled background for selected
+      RoundedRectangle(cornerRadius: 10)
+        .fill(isSelected ? entry.colorTheme.accentColor : entry.colorTheme.numpadButtonColor)
+        .overlay(
+          RoundedRectangle(cornerRadius: 10)
+            .stroke(entry.colorTheme.accentColor.opacity(isSelected ? 0 : 0.3), lineWidth: 1)
+        )
+    }
   }
 
   private func isPresetSelected(_ preset: ConfigurableTipPreset) -> Bool {
@@ -750,16 +803,32 @@ struct InteractiveTipWidgetView: View {
       Text(digit)
         .font(.title2)
         .fontWeight(.semibold)
-        .foregroundStyle(entry.colorTheme.numpadTextColor)
+        .foregroundStyle(isGlassMode ? .primary : entry.colorTheme.numpadTextColor)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(entry.colorTheme.numpadButtonColor)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(numpadButtonBackground())
+    }
+    .buttonStyle(.plain)
+  }
+
+  @ViewBuilder
+  private func numpadButtonBackground() -> some View {
+    if isGlassMode {
+      // Glass mode: transparent with subtle border
+      RoundedRectangle(cornerRadius: 10)
+        .fill(Color.clear)
+        .overlay(
+          RoundedRectangle(cornerRadius: 10)
+            .stroke(Color.primary.opacity(0.3), lineWidth: 1)
+        )
+    } else {
+      // Full color mode: themed background
+      RoundedRectangle(cornerRadius: 10)
+        .fill(entry.colorTheme.numpadButtonColor)
         .overlay(
           RoundedRectangle(cornerRadius: 10)
             .stroke(entry.colorTheme.numpadButtonBorderColor, lineWidth: 1)
         )
     }
-    .buttonStyle(.plain)
   }
 
   // Context-aware button: shows decimal if not yet used, clear if decimal exists
@@ -775,11 +844,13 @@ struct InteractiveTipWidgetView: View {
           .fontWeight(.semibold)
           .foregroundStyle(.red)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(Color.red.opacity(0.15))
-          .clipShape(RoundedRectangle(cornerRadius: 10))
-          .overlay(
+          .background(
             RoundedRectangle(cornerRadius: 10)
-              .stroke(Color.red.opacity(0.3), lineWidth: 1)
+              .fill(isGlassMode ? Color.clear : Color.red.opacity(0.15))
+              .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                  .stroke(Color.red.opacity(isGlassMode ? 0.5 : 0.3), lineWidth: isGlassMode ? 1.5 : 1)
+              )
           )
       }
       .buttonStyle(.plain)
@@ -789,14 +860,9 @@ struct InteractiveTipWidgetView: View {
         Text(".")
           .font(.title)
           .fontWeight(.bold)
-          .foregroundStyle(entry.colorTheme.numpadTextColor)
+          .foregroundStyle(isGlassMode ? .primary : entry.colorTheme.numpadTextColor)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(entry.colorTheme.numpadButtonColor)
-          .clipShape(RoundedRectangle(cornerRadius: 10))
-          .overlay(
-            RoundedRectangle(cornerRadius: 10)
-              .stroke(entry.colorTheme.numpadButtonBorderColor, lineWidth: 1)
-          )
+          .background(numpadButtonBackground())
       }
       .buttonStyle(.plain)
     }
@@ -808,11 +874,13 @@ struct InteractiveTipWidgetView: View {
         .font(.title3)
         .foregroundStyle(.orange)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.orange.opacity(0.15))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(
+        .background(
           RoundedRectangle(cornerRadius: 10)
-            .stroke(Color.orange.opacity(0.3), lineWidth: 1)
+            .fill(isGlassMode ? Color.clear : Color.orange.opacity(0.15))
+            .overlay(
+              RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.orange.opacity(isGlassMode ? 0.5 : 0.3), lineWidth: isGlassMode ? 1.5 : 1)
+            )
         )
     }
     .buttonStyle(.plain)
