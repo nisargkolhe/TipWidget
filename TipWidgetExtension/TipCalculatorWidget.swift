@@ -76,7 +76,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
   }
 
   var widgetBackgroundGradient: LinearGradient {
-    if self == .defaultTheme {
+    if self == .defaultTheme || self == .graphite {
       // No gradient for default theme - use plain system background
       return LinearGradient(
         colors: [Color(UIColor.systemBackground)],
