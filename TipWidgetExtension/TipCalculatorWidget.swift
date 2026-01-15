@@ -279,6 +279,25 @@ class WidgetDataManager {
       WidgetCenter.shared.reloadAllTimelines()
     }
   }
+
+  /// Tracks the last theme set via widget configuration to detect changes
+  var lastWidgetConfigTheme: ColorTheme? {
+    get {
+      guard let rawValue = defaults?.string(forKey: "lastWidgetConfigTheme"),
+        let theme = ColorTheme(rawValue: rawValue)
+      else {
+        return nil
+      }
+      return theme
+    }
+    set {
+      if let theme = newValue {
+        defaults?.set(theme.rawValue, forKey: "lastWidgetConfigTheme")
+      } else {
+        defaults?.removeObject(forKey: "lastWidgetConfigTheme")
+      }
+    }
+  }
 }
 
 // MARK: - Currency Extension
@@ -389,8 +408,14 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
 
   /// Syncs widget configuration to shared storage
   private func syncConfigurationToStorage(_ configuration: TipWidgetConfigurationIntent) {
-    // Sync theme from widget configuration to shared storage
-    WidgetDataManager.shared.colorTheme = configuration.theme
+    // Sync theme only if it changed in widget settings (not from app)
+    // Compare with last known widget config theme to detect user change
+    let lastConfigTheme = WidgetDataManager.shared.lastWidgetConfigTheme
+    if lastConfigTheme != configuration.theme {
+      // User changed theme in widget settings - sync to shared storage
+      WidgetDataManager.shared.colorTheme = configuration.theme
+      WidgetDataManager.shared.lastWidgetConfigTheme = configuration.theme
+    }
 
     // Sync first 3 presets from widget configuration
     var currentPresets = WidgetDataManager.shared.tipPresets
