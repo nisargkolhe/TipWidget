@@ -54,6 +54,7 @@ struct FallingEmojiView: View {
 
 struct ContentView: View {
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.colorScheme) private var colorScheme
   @EnvironmentObject var widgetLaunchData: WidgetLaunchData
 
   @State private var billAmountString: String = ""
@@ -169,8 +170,8 @@ struct ContentView: View {
       // Background gradient
       LinearGradient(
         colors: [
-          selectedTheme.backgroundGradientStart,
-          selectedTheme.backgroundGradientEnd,
+          selectedTheme.backgroundGradientStart(for: colorScheme),
+          selectedTheme.backgroundGradientEnd(for: colorScheme),
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
@@ -179,7 +180,7 @@ struct ContentView: View {
 
       // Decorative blur circles
       Circle()
-        .fill(selectedTheme.decorativeBlurColor)
+        .fill(selectedTheme.decorativeBlurColor(for: colorScheme))
         .frame(width: 300, height: 300)
         .blur(radius: 100)
         .offset(x: -100, y: -300)
@@ -274,7 +275,7 @@ struct ContentView: View {
           WidgetCenter.shared.reloadAllTimelines()
         }
       )
-      .presentationDetents([.height(280)])
+      .presentationDetents([.height(360)])
       .presentationDragIndicator(.visible)
     }
     .onChange(of: scenePhase) { _, newPhase in
@@ -329,11 +330,11 @@ struct ContentView: View {
         HStack {
           Text("Bill")
             .font(.system(size: labelSize, weight: .medium, design: .rounded))
-            .foregroundStyle(editingField == .bill ? .white.opacity(0.7) : .white.opacity(0.4))
+            .foregroundStyle(editingField == .bill ? selectedTheme.secondaryTextColor(for: colorScheme) : selectedTheme.tertiaryTextColor(for: colorScheme))
           Spacer()
           Text("$\(displayBillAmount)")
             .font(.system(size: amountSize, weight: .bold, design: .rounded))
-            .foregroundStyle(editingField == .bill ? .white : .white.opacity(0.6))
+            .foregroundStyle(editingField == .bill ? selectedTheme.primaryTextColor(for: colorScheme) : selectedTheme.secondaryTextColor(for: colorScheme))
             .minimumScaleFactor(0.5)
             .lineLimit(1)
             .contentTransition(.numericText())
@@ -365,12 +366,12 @@ struct ContentView: View {
           Text("Tip")
             .font(.system(size: labelSize, weight: .medium, design: .rounded))
             .foregroundStyle(
-              editingField == .tip && useCustomTipAmount ? .white.opacity(0.7) : .white.opacity(0.4)
+              editingField == .tip && useCustomTipAmount ? selectedTheme.secondaryTextColor(for: colorScheme) : selectedTheme.tertiaryTextColor(for: colorScheme)
             )
           Spacer()
           Text("+")
             .font(.system(size: amountSize, weight: .bold, design: .rounded))
-            .foregroundStyle(.white.opacity(0.4))
+            .foregroundStyle(selectedTheme.tertiaryTextColor(for: colorScheme))
           if useCustomTipAmount {
             Text("$\(displayCustomTipAmount)")
               .font(.system(size: amountSize, weight: .bold, design: .rounded))
@@ -429,7 +430,7 @@ struct ContentView: View {
 
         // Divider line
         Rectangle()
-          .fill(.white.opacity(0.2))
+          .fill(selectedTheme.dividerColor(for: colorScheme))
           .frame(height: 2)
           .padding(.vertical, 8 * scale)
 
@@ -437,11 +438,11 @@ struct ContentView: View {
         HStack {
           Text("Total")
             .font(.system(size: labelSize, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white.opacity(0.6))
+            .foregroundStyle(selectedTheme.secondaryTextColor(for: colorScheme))
           Spacer()
           Text(totalAmount.asCurrencyCompact)
             .font(.system(size: totalSize, weight: .heavy, design: .rounded))
-            .foregroundStyle(.white)
+            .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
             .minimumScaleFactor(0.5)
             .lineLimit(1)
             .contentTransition(.numericText())
@@ -465,10 +466,10 @@ struct ContentView: View {
     }
     .background {
       RoundedRectangle(cornerRadius: 20, style: .continuous)
-        .fill(Color.white.opacity(0.06))
+        .fill(selectedTheme.cardBackgroundColor(for: colorScheme))
         .overlay {
           RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .stroke(.white.opacity(0.1), lineWidth: 1)
+            .stroke(selectedTheme.cardBorderColor(for: colorScheme), lineWidth: 1)
         }
     }
     .onAppear {
@@ -485,13 +486,13 @@ struct ContentView: View {
         Text("Custom $").tag(true)
       }
       .pickerStyle(.segmented)
-      .colorScheme(.dark)
+      .colorScheme(selectedTheme.isLightAppearance(for: colorScheme) ? .light : .dark)
 
       if useCustomTipAmount {
         // Custom tip hint
         Text("Enter a fixed tip above.")
           .font(.system(size: 14, weight: .medium, design: .rounded))
-          .foregroundStyle(.white.opacity(0.5))
+          .foregroundStyle(selectedTheme.tertiaryTextColor(for: colorScheme))
           .frame(maxWidth: .infinity, minHeight: 31)
       } else {
         // Percentage display and slider
@@ -532,12 +533,12 @@ struct ContentView: View {
           } label: {
             Text(preset.label)
               .font(.system(size: 13, weight: .semibold, design: .rounded))
-              .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
+              .foregroundStyle(isSelected ? .white : selectedTheme.secondaryTextColor(for: colorScheme))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 12)
               .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                  .fill(isSelected ? selectedTheme.accentColor : Color.white.opacity(0.1))
+                  .fill(isSelected ? selectedTheme.accentColor : selectedTheme.buttonBackgroundColor(for: colorScheme))
               }
           }
           .buttonStyle(.plain)
@@ -560,7 +561,7 @@ struct ContentView: View {
             .padding(.vertical, 12)
             .background {
               RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(0.1))
+                .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
             }
         }
         .buttonStyle(.plain)
@@ -569,10 +570,10 @@ struct ContentView: View {
     .padding(12)
     .background {
       RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .fill(Color.white.opacity(0.06))
+        .fill(selectedTheme.cardBackgroundColor(for: colorScheme))
         .overlay {
           RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .stroke(.white.opacity(0.1), lineWidth: 1)
+            .stroke(selectedTheme.cardBorderColor(for: colorScheme), lineWidth: 1)
         }
     }
   }
@@ -610,11 +611,11 @@ struct ContentView: View {
     } label: {
       Text(digit)
         .font(.system(size: 24, weight: .semibold, design: .rounded))
-        .foregroundStyle(.white)
+        .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
           RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(Color.white.opacity(0.1))
+            .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
         }
     }
     .buttonStyle(.plain)
@@ -641,11 +642,11 @@ struct ContentView: View {
             .font(.system(size: 28, weight: .bold, design: .rounded))
         }
       }
-      .foregroundStyle(hasDecimal ? .orange : .white)
+      .foregroundStyle(hasDecimal ? .orange : selectedTheme.primaryTextColor(for: colorScheme))
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
-          .fill(hasDecimal ? Color.orange.opacity(0.15) : Color.white.opacity(0.1))
+          .fill(hasDecimal ? Color.orange.opacity(0.15) : selectedTheme.buttonBackgroundColor(for: colorScheme))
       }
     }
     .buttonStyle(.plain)
@@ -657,7 +658,7 @@ struct ContentView: View {
     } label: {
       Image(systemName: "delete.left.fill")
         .font(.system(size: 20, weight: .medium))
-        .foregroundStyle(.white)
+        .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
           RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -893,26 +894,14 @@ struct ThemePickerSheet: View {
   var body: some View {
     NavigationStack {
       VStack(spacing: 20) {
-        LazyVGrid(columns: columns, spacing: 16) {
+        LazyVGrid(columns: columns, spacing: 8) {
           ForEach(ColorTheme.allCases) { theme in
             let isSelected = selectedTheme == theme
             Button {
-              withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 selectedTheme = theme
-              }
             } label: {
               VStack(spacing: 8) {
-                Circle()
-                  .fill(theme.accentColor)
-                  .frame(width: 50, height: 50)
-                  .overlay {
-                    if isSelected {
-                      Image(systemName: "checkmark")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(.white)
-                    }
-                  }
-                  .shadow(color: theme.accentColor.opacity(0.4), radius: isSelected ? 8 : 0)
+                themeIcon(for: theme, isSelected: isSelected)
 
                 Text(theme.displayName)
                   .font(.system(size: 14, weight: .medium, design: .rounded))
@@ -928,11 +917,9 @@ struct ThemePickerSheet: View {
             .buttonStyle(.plain)
           }
         }
+        .padding(.top, 32)
         .padding(.horizontal)
-
-        Spacer()
       }
-      .padding(.top)
       .navigationTitle("Color Theme")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -943,6 +930,48 @@ struct ThemePickerSheet: View {
           .fontWeight(.semibold)
         }
       }
+    }
+  }
+
+  @ViewBuilder
+  private func themeIcon(for theme: ColorTheme, isSelected: Bool) -> some View {
+    switch theme {
+    case .defaultTheme:
+      // Half light, half dark circle to represent system theme
+      ZStack {
+        Circle()
+          .fill(LinearGradient(
+            colors: [Color(red: 0.95, green: 0.95, blue: 0.97), Color(red: 0.15, green: 0.15, blue: 0.20)],
+            startPoint: .leading,
+            endPoint: .trailing
+          ))
+          .frame(width: 50, height: 50)
+        Circle()
+          .strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
+          .frame(width: 50, height: 50)
+        if isSelected {
+          Image(systemName: "checkmark")
+            .font(.system(size: 20, weight: .bold))
+            .foregroundStyle(.green)
+        } else {
+          Image(systemName: "circle.lefthalf.filled")
+            .font(.system(size: 22, weight: .medium))
+            .foregroundStyle(.gray)
+        }
+      }
+      .shadow(color: Color.gray.opacity(0.3), radius: isSelected ? 8 : 0)
+    default:
+      Circle()
+        .fill(theme.accentColor)
+        .frame(width: 50, height: 50)
+        .overlay {
+          if isSelected {
+            Image(systemName: "checkmark")
+              .font(.system(size: 20, weight: .bold))
+              .foregroundStyle(.white)
+          }
+        }
+        .shadow(color: theme.accentColor.opacity(0.4), radius: isSelected ? 8 : 0)
     }
   }
 }
@@ -972,6 +1001,69 @@ extension Double {
   }
 }
 
-#Preview {
+#Preview("Default Theme") {
   ContentView()
+    .environmentObject(WidgetLaunchData())
+}
+
+#Preview("Default Theme (Light Mode)") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .preferredColorScheme(.light)
+}
+
+#Preview("Mint Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .green
+    }
+}
+
+#Preview("Ocean Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .blue
+    }
+}
+
+#Preview("Lavender Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .purple
+    }
+}
+
+#Preview("Sunset Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .orange
+    }
+}
+
+#Preview("Rose Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .pink
+    }
+}
+
+#Preview("Teal Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .teal
+    }
+}
+
+#Preview("Blush Theme") {
+  ContentView()
+    .environmentObject(WidgetLaunchData())
+    .onAppear {
+      TipDataManager.shared.colorTheme = .blush
+    }
 }
