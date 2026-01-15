@@ -13,7 +13,7 @@ import WidgetKit
 let widgetAppGroupIdentifier = "group.com.tipwidget.shared"
 
 // MARK: - Color Theme (duplicated for widget target)
-enum ColorTheme: String, Codable, CaseIterable, Identifiable {
+enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
   case defaultTheme = "default"
   case green
   case blue
@@ -22,6 +22,19 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
   case pink
   case teal
   case blush
+
+  static var typeDisplayRepresentation: TypeDisplayRepresentation = "Color Theme"
+
+  static var caseDisplayRepresentations: [ColorTheme: DisplayRepresentation] = [
+    .defaultTheme: "Default",
+    .green: "Mint",
+    .blue: "Ocean",
+    .purple: "Lavender",
+    .orange: "Sunset",
+    .pink: "Rose",
+    .teal: "Teal",
+    .blush: "Blush",
+  ]
 
   var id: String { rawValue }
 
@@ -291,8 +304,11 @@ extension Double {
 
 // MARK: - Widget Configuration Intent
 struct TipWidgetConfigurationIntent: WidgetConfigurationIntent {
-  static var title: LocalizedStringResource = "Configure Tip Presets"
-  static var description = IntentDescription("Customize the tip preset buttons")
+  static var title: LocalizedStringResource = "Configure Widget"
+  static var description = IntentDescription("Customize the widget appearance and tip presets")
+
+  @Parameter(title: "Theme", default: .defaultTheme)
+  var theme: ColorTheme
 
   @Parameter(title: "Preset 1 Type", default: .percentage)
   var preset1Type: TipPresetType
@@ -330,7 +346,7 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       selectedTipType: "percentage",
       selectedTipValue: 18.0,
       presets: defaultTipPresets,
-      colorTheme: .green
+      colorTheme: .defaultTheme
     )
   }
 
@@ -346,7 +362,7 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
       presets: WidgetDataManager.shared.tipPresets,
-      colorTheme: WidgetDataManager.shared.colorTheme
+      colorTheme: configuration.theme
     )
   }
 
@@ -362,7 +378,7 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
       presets: WidgetDataManager.shared.tipPresets,
-      colorTheme: WidgetDataManager.shared.colorTheme
+      colorTheme: configuration.theme
     )
     return Timeline(entries: [entry], policy: .never)
   }
