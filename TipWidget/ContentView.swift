@@ -194,37 +194,45 @@ struct ContentView: View {
       GeometryReader { geo in
         let isLandscape = geo.size.width > geo.size.height
 
-        if isLandscape {
-          // Landscape: Left (calc + tip) | Right (numpad)
-          HStack(spacing: 12) {
-            // Left side
+        VStack(spacing: 0) {
+          // Toolbar
+          toolbarView
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+
+          if isLandscape {
+            // Landscape: Left (calc + tip) | Right (numpad)
+            HStack(spacing: 12) {
+              // Left side
+              VStack(spacing: 12) {
+                calculationDisplayCard
+                tipControlCard
+              }
+              .frame(width: geo.size.width * 0.5 - 20)
+
+              // Right side - Numpad
+              numpadView
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+          } else {
+            // Portrait: Vertical stack
             VStack(spacing: 12) {
               calculationDisplayCard
+                .layoutPriority(0)
+
               tipControlCard
+                .layoutPriority(1)
+
+              numpadView
+                .frame(height: geo.size.height * 0.35)
+                .layoutPriority(1)
             }
-            .frame(width: geo.size.width * 0.5 - 20)
-
-            // Right side - Numpad
-            numpadView
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
           }
-          .padding(.horizontal, 16)
-          .padding(.vertical, 12)
-        } else {
-          // Portrait: Vertical stack
-          VStack(spacing: 12) {
-            calculationDisplayCard
-              .layoutPriority(0)
-
-            tipControlCard
-              .layoutPriority(1)
-
-            numpadView
-              .frame(height: geo.size.height * 0.35)
-              .layoutPriority(1)
-          }
-          .padding(.horizontal, 16)
-          .padding(.bottom, 16)
         }
       }
     }
@@ -310,6 +318,31 @@ struct ContentView: View {
       }
       widgetLaunchData.tipType = nil
       widgetLaunchData.tipValue = nil
+    }
+  }
+
+  // MARK: - Toolbar View
+  private var toolbarView: some View {
+    HStack {
+      Text("Tipsy")
+        .font(.system(size: 28, weight: .bold, design: .rounded))
+        .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
+
+      Spacer()
+
+      Button {
+        showThemePicker = true
+      } label: {
+        Image(systemName: "paintpalette.fill")
+          .font(.system(size: 20, weight: .semibold))
+          .foregroundStyle(selectedTheme.accentColor)
+          .frame(width: 44, height: 44)
+          .background {
+            Circle()
+              .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
+          }
+      }
+      .buttonStyle(.plain)
     }
   }
 
@@ -550,22 +583,6 @@ struct ContentView: View {
               }
           )
         }
-
-        // Theme picker button
-        Button {
-          showThemePicker = true
-        } label: {
-          Image(systemName: "paintpalette.fill")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(selectedTheme.accentColor)
-            .frame(width: 44)
-            .padding(.vertical, 12)
-            .background {
-              RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
-            }
-        }
-        .buttonStyle(.plain)
       }
     }
     .padding(12)
