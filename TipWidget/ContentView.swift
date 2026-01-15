@@ -279,8 +279,6 @@ struct ContentView: View {
         selectedTheme: $selectedTheme,
         onDismiss: {
           showThemePicker = false
-          TipDataManager.shared.colorTheme = selectedTheme
-          WidgetCenter.shared.reloadAllTimelines()
         }
       )
       .presentationDetents([.height(360)])
@@ -921,6 +919,9 @@ struct ThemePickerSheet: View {
             let isSelected = selectedTheme == theme
             Button {
                 selectedTheme = theme
+                // Save immediately and sync widget
+                TipDataManager.shared.colorTheme = theme
+                WidgetCenter.shared.reloadAllTimelines()
             } label: {
               VStack(spacing: 8) {
                 themeIcon(for: theme, isSelected: isSelected)

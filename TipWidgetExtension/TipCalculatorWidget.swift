@@ -366,7 +366,7 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
       presets: WidgetDataManager.shared.tipPresets,
-      colorTheme: configuration.theme
+      colorTheme: WidgetDataManager.shared.colorTheme
     )
   }
 
@@ -382,16 +382,18 @@ struct TipWidgetProvider: AppIntentTimelineProvider {
       selectedTipType: WidgetDataManager.shared.selectedTipType,
       selectedTipValue: WidgetDataManager.shared.selectedTipValue,
       presets: WidgetDataManager.shared.tipPresets,
-      colorTheme: configuration.theme
+      colorTheme: WidgetDataManager.shared.colorTheme
     )
     return Timeline(entries: [entry], policy: .never)
   }
 
-  /// Syncs widget configuration presets to shared storage (only updates first 3)
+  /// Syncs widget configuration to shared storage
   private func syncConfigurationToStorage(_ configuration: TipWidgetConfigurationIntent) {
-    var currentPresets = WidgetDataManager.shared.tipPresets
+    // Sync theme from widget configuration to shared storage
+    WidgetDataManager.shared.colorTheme = configuration.theme
 
-    // Update first 3 presets from widget configuration
+    // Sync first 3 presets from widget configuration
+    var currentPresets = WidgetDataManager.shared.tipPresets
     let configPresets = configuration.presets
     for (index, configPreset) in configPresets.enumerated() {
       if index < currentPresets.count {
