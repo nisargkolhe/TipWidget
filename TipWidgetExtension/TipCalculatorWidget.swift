@@ -747,7 +747,7 @@ struct InteractiveTipWidgetView: View {
         .fill(Color.clear)
         .overlay(
           RoundedRectangle(cornerRadius: 10)
-            .stroke(entry.colorTheme.accentColor, lineWidth: isSelected ? 2.5 : 1)
+            .stroke(entry.colorTheme.accentColor, lineWidth: isSelected ? 3 : 1)
         )
     } else {
       // Full color mode: filled background for selected
