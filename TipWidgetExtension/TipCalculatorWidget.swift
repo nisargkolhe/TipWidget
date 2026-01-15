@@ -22,6 +22,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
   case pink
   case teal
   case blush
+  case graphite
 
   static var typeDisplayRepresentation: TypeDisplayRepresentation = "Color Theme"
 
@@ -34,6 +35,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
     .pink: "Rose",
     .teal: "Teal",
     .blush: "Blush",
+    .graphite: "Graphite",
   ]
 
   var id: String { rawValue }
@@ -48,12 +50,13 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
     case .pink: return "Rose"
     case .teal: return "Teal"
     case .blush: return "Blush"
+    case .graphite: return "Graphite"
     }
   }
 
   var accentColor: Color {
     switch self {
-    case .defaultTheme: return Color.green
+    case .defaultTheme: return Color.purple
     case .green: return Color.green
     case .blue: return Color.blue
     case .purple: return Color.purple
@@ -61,6 +64,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
     case .pink: return Color.pink
     case .teal: return Color.teal
     case .blush: return Color(red: 0.95, green: 0.55, blue: 0.65)
+    case .graphite: return Color.gray
     }
   }
 
@@ -882,5 +886,13 @@ struct InteractiveTipWidgetView: View {
     selectedTipValue: 18.0,
     presets: defaultTipPresets,
     colorTheme: .blush
+  )
+  TipWidgetEntry(
+    date: Date(),
+    billAmountString: "85.50",
+    selectedTipType: "percentage",
+    selectedTipValue: 18.0,
+    presets: defaultTipPresets,
+    colorTheme: .graphite
   )
 }

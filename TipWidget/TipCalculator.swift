@@ -68,6 +68,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
   case pink
   case teal
   case blush
+  case graphite
 
   var id: String { rawValue }
 
@@ -81,12 +82,13 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
     case .pink: return "Rose"
     case .teal: return "Teal"
     case .blush: return "Blush"
+    case .graphite: return "Graphite"
     }
   }
 
   var accentColor: Color {
     switch self {
-    case .defaultTheme: return Color.green
+    case .defaultTheme: return Color.purple
     case .green: return Color.green
     case .blue: return Color.blue
     case .purple: return Color.purple
@@ -94,6 +96,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
     case .pink: return Color.pink
     case .teal: return Color.teal
     case .blush: return Color(red: 0.95, green: 0.55, blue: 0.65)
+    case .graphite: return Color.gray
     }
   }
 
@@ -114,6 +117,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
       case .pink: return Color(red: 0.98, green: 0.92, blue: 0.95)
       case .teal: return Color(red: 0.92, green: 0.97, blue: 0.97)
       case .blush: return Color(red: 0.98, green: 0.93, blue: 0.95)
+      case .graphite: return Color(red: 0.96, green: 0.96, blue: 0.96)
       }
     } else {
       // Dark mode backgrounds
@@ -126,6 +130,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
       case .pink: return Color(red: 0.14, green: 0.06, blue: 0.10)
       case .teal: return Color(red: 0.06, green: 0.10, blue: 0.12)
       case .blush: return Color(red: 0.16, green: 0.08, blue: 0.12)
+      case .graphite: return Color(red: 0.12, green: 0.12, blue: 0.12)
       }
     }
   }
@@ -142,6 +147,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
       case .pink: return Color(red: 0.96, green: 0.88, blue: 0.92)
       case .teal: return Color(red: 0.88, green: 0.95, blue: 0.95)
       case .blush: return Color(red: 0.96, green: 0.90, blue: 0.93)
+      case .graphite: return Color(red: 0.92, green: 0.92, blue: 0.92)
       }
     } else {
       // Dark mode gradient ends
@@ -154,6 +160,7 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable {
       case .pink: return Color(red: 0.10, green: 0.03, blue: 0.06)
       case .teal: return Color(red: 0.03, green: 0.06, blue: 0.08)
       case .blush: return Color(red: 0.12, green: 0.04, blue: 0.08)
+      case .graphite: return Color(red: 0.08, green: 0.08, blue: 0.08)
       }
     }
   }
