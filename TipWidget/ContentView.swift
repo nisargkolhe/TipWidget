@@ -321,7 +321,7 @@ struct ContentView: View {
   // MARK: - Toolbar View
   private var toolbarView: some View {
     HStack {
-      Text("Tipsy")
+      Text("tipsy.")
         .font(.system(size: 28, weight: .bold, design: .rounded))
         .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
 
