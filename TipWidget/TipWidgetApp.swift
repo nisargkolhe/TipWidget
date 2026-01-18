@@ -23,6 +23,11 @@ class WidgetLaunchData: ObservableObject {
 @main
 struct TipWidgetApp: App {
   @StateObject private var widgetLaunchData = WidgetLaunchData()
+  #if DEBUG
+  @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+  #else
+  @State private var showOnboarding = false
+  #endif
 
   var body: some Scene {
     WindowGroup {
@@ -30,6 +35,9 @@ struct TipWidgetApp: App {
         .environmentObject(widgetLaunchData)
         .onOpenURL { url in
           handleWidgetURL(url)
+        }
+        .fullScreenCover(isPresented: $showOnboarding) {
+          OnboardingView(isPresented: $showOnboarding)
         }
     }
   }
