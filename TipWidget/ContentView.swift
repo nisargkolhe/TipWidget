@@ -8,6 +8,11 @@
 import SwiftUI
 import WidgetKit
 
+// MARK: - Animation Constants
+private extension Animation {
+  static let tipsy = Animation.spring(response: 0.3, dampingFraction: 0.7)
+}
+
 enum EditingField {
   case bill
   case tip
@@ -20,7 +25,6 @@ struct FallingEmoji: Identifiable {
   let startX: CGFloat
   let duration: Double
   let delay: Double
-  let rotation: Double
   let size: CGFloat
 }
 
@@ -62,10 +66,7 @@ struct ContentView: View {
   @State private var customTipAmount: String = {
     let manager = TipDataManager.shared
     if manager.lastPresetType == .fixed {
-      let value = manager.lastPresetValue
-      return value.truncatingRemainder(dividingBy: 1) == 0
-        ? String(Int(value))
-        : String(format: "%.2f", value)
+      return manager.lastPresetValue.formattedAsIntOrDecimal
     }
     return ""
   }()
@@ -85,11 +86,25 @@ struct ContentView: View {
   // Slider dragging state (to avoid constant animation flashing)
   @State private var isSliderDragging: Bool = false
 
+  // Split calculation
+  @State private var numberOfPeople: Int = 1
+
   // Color theme
   @State private var selectedTheme: ColorTheme = TipDataManager.shared.colorTheme
   @State private var showThemePicker: Bool = false
 
   private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
+
+  private func triggerCascadingHaptics() {
+    let styles: [(UIImpactFeedbackGenerator.FeedbackStyle, TimeInterval)] = [
+      (.heavy, 0), (.medium, 0.1), (.light, 0.2)
+    ]
+    for (style, delay) in styles {
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
+      }
+    }
+  }
 
   private func triggerMoneyRain() {
     // Generate random falling emojis
@@ -99,26 +114,11 @@ struct ContentView: View {
         startX: CGFloat.random(in: 0.05...0.95),
         duration: Double.random(in: 1.5...2.5),
         delay: Double.random(in: 0...0.5),
-        rotation: Double.random(in: -360...360),
         size: CGFloat.random(in: 24...40)
       )
     }
     showMoneyRain = true
-
-    // Trigger haptic feedback
-    let generator = UIImpactFeedbackGenerator(style: .heavy)
-    generator.prepare()
-    generator.impactOccurred()
-
-    // Additional vibration pattern
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-      let generator2 = UIImpactFeedbackGenerator(style: .medium)
-      generator2.impactOccurred()
-    }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-      let generator3 = UIImpactFeedbackGenerator(style: .light)
-      generator3.impactOccurred()
-    }
+    triggerCascadingHaptics()
 
     // Hide after animation completes
     DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
@@ -143,6 +143,11 @@ struct ContentView: View {
 
   private var totalAmount: Double {
     billAmount + tipAmount
+  }
+
+  private var splitAmount: Double {
+    guard numberOfPeople > 0 else { return totalAmount }
+    return totalAmount / Double(numberOfPeople)
   }
 
   private var displayCustomTipAmount: String {
@@ -252,7 +257,7 @@ struct ContentView: View {
       }
     }
     .onChange(of: useCustomTipAmount) { _, isCustom in
-      withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+      withAnimation(.tipsy) {
         if isCustom {
           editingField = .tip
         } else {
@@ -302,10 +307,7 @@ struct ContentView: View {
       if tipType == "fixed" {
         useCustomTipAmount = true
         if let tipValue = widgetLaunchData.tipValue {
-          customTipAmount =
-            tipValue.truncatingRemainder(dividingBy: 1) == 0
-            ? String(Int(tipValue))
-            : String(format: "%.2f", tipValue)
+          customTipAmount = tipValue.formattedAsIntOrDecimal
         }
       } else {
         useCustomTipAmount = false
@@ -343,12 +345,14 @@ struct ContentView: View {
   private var calculationDisplayCard: some View {
     GeometryReader { geo in
       let height = geo.size.height
-      let scale = min(max(height / 220, 0.6), 1.3)
+      // Use larger base height when showing per-person line to fit all content
+      let baseHeight: CGFloat = numberOfPeople > 1 ? 300 : 220
+      let scale = min(max(height / baseHeight, 0.5), 1.3)
       let amountSize = 36 * scale
-      let totalSize = 48 * scale
+      let totalSize = 44 * scale
       let labelSize = 16 * scale
       let cursorHeight = 32 * scale
-      let verticalPadding = 8 * scale
+      let verticalPadding = 6 * scale
 
       VStack(spacing: 0) {
         Spacer(minLength: 4)
@@ -376,7 +380,7 @@ struct ContentView: View {
         .padding(.vertical, verticalPadding)
         .contentShape(Rectangle())
         .onTapGesture {
-          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+          withAnimation(.tipsy) {
             editingField = .bill
           }
         }
@@ -431,16 +435,11 @@ struct ContentView: View {
         .padding(.vertical, verticalPadding)
         .contentShape(Rectangle())
         .onTapGesture {
-          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+          withAnimation(.tipsy) {
             if !useCustomTipAmount {
               // Convert current percentage tip to custom amount
               let currentTip = tipAmount
-              customTipAmount =
-                currentTip > 0
-                ? (currentTip.truncatingRemainder(dividingBy: 1) == 0
-                  ? String(Int(currentTip))
-                  : String(format: "%.2f", currentTip))
-                : ""
+              customTipAmount = currentTip > 0 ? currentTip.formattedAsIntOrDecimal : ""
               useCustomTipAmount = true
             }
             editingField = .tip
@@ -485,6 +484,88 @@ struct ContentView: View {
             Label("Copy Total", systemImage: "doc.on.doc")
           }
         }
+
+        // Split section (only show when splitting)
+        if numberOfPeople > 1 {
+          Rectangle()
+            .fill(selectedTheme.dividerColor(for: colorScheme))
+            .frame(height: 1)
+            .padding(.vertical, 4 * scale)
+
+          HStack {
+            Text("Per Person")
+              .font(.system(size: labelSize, weight: .medium, design: .rounded))
+              .foregroundStyle(selectedTheme.secondaryTextColor(for: colorScheme))
+            Spacer()
+            Text(splitAmount.asCurrencyCompact)
+              .font(.system(size: amountSize, weight: .bold, design: .rounded))
+              .foregroundStyle(selectedTheme.accentColor)
+              .minimumScaleFactor(0.5)
+              .lineLimit(1)
+              .contentTransition(.numericText())
+          }
+          .padding(.vertical, verticalPadding)
+          .contextMenu {
+            Button {
+              UIPasteboard.general.string = splitAmount.asNumberCompact
+            } label: {
+              Label("Copy Per Person", systemImage: "doc.on.doc")
+            }
+          }
+        }
+
+        // Split controls
+        HStack(spacing: 10 * scale) {
+          Button {
+            if numberOfPeople > 1 {
+              withAnimation(.tipsy) {
+                numberOfPeople -= 1
+              }
+            }
+          } label: {
+            Image(systemName: "minus")
+              .font(.system(size: 14 * scale, weight: .bold))
+              .foregroundStyle(numberOfPeople > 1 ? selectedTheme.accentColor : selectedTheme.tertiaryTextColor(for: colorScheme))
+              .frame(width: 28 * scale, height: 28 * scale)
+              .background {
+                Circle()
+                  .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
+              }
+          }
+          .buttonStyle(.plain)
+          .disabled(numberOfPeople <= 1)
+
+          HStack(spacing: 3 * scale) {
+            Image(systemName: "person.fill")
+              .font(.system(size: 10 * scale))
+              .foregroundStyle(selectedTheme.tertiaryTextColor(for: colorScheme))
+            Text("\(numberOfPeople)")
+              .font(.system(size: 14 * scale, weight: .semibold, design: .rounded))
+              .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
+              .contentTransition(.numericText())
+          }
+          .frame(minWidth: 40 * scale)
+
+          Button {
+            if numberOfPeople < 99 {
+              withAnimation(.tipsy) {
+                numberOfPeople += 1
+              }
+            }
+          } label: {
+            Image(systemName: "plus")
+              .font(.system(size: 14 * scale, weight: .bold))
+              .foregroundStyle(numberOfPeople < 99 ? selectedTheme.accentColor : selectedTheme.tertiaryTextColor(for: colorScheme))
+              .frame(width: 28 * scale, height: 28 * scale)
+              .background {
+                Circle()
+                  .fill(selectedTheme.buttonBackgroundColor(for: colorScheme))
+              }
+          }
+          .buttonStyle(.plain)
+          .disabled(numberOfPeople >= 99)
+        }
+        .padding(.top, 2 * scale)
 
         Spacer(minLength: 4)
       }
@@ -554,7 +635,7 @@ struct ContentView: View {
           let isSelected = isPresetSelected(preset)
           Button {
             isSliderDragging = false
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(.tipsy) {
               selectPreset(preset)
             }
           } label: {
@@ -746,7 +827,7 @@ struct ContentView: View {
   }
 
   private func clearAll() {
-    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+    withAnimation(.tipsy) {
       billAmountString = ""
       customTipAmount = ""
       tipPercentage = 18
@@ -767,10 +848,7 @@ struct ContentView: View {
       tipPercentage = preset.value
       useCustomTipAmount = false
     case .fixed:
-      customTipAmount =
-        preset.value.truncatingRemainder(dividingBy: 1) == 0
-        ? String(Int(preset.value))
-        : String(format: "%.2f", preset.value)
+      customTipAmount = preset.value.formattedAsIntOrDecimal
       useCustomTipAmount = true
     }
     // Persist the selected preset
@@ -814,7 +892,7 @@ struct PresetEditorSheet: View {
     self.theme = theme
     self._presetType = State(initialValue: preset.type)
     self._presetValue = State(
-      initialValue: preset.value.truncatingRemainder(dividingBy: 1) == 0
+      initialValue: preset.value.isWholeNumber
         ? String(Int(preset.value))
         : String(format: "%.1f", preset.value))
     self.onUpdate = onUpdate
@@ -1007,7 +1085,7 @@ extension Double {
     formatter.locale = Locale.current
 
     // Remove decimals for whole numbers
-    if self.truncatingRemainder(dividingBy: 1) == 0 {
+    if isWholeNumber {
       formatter.minimumFractionDigits = 0
       formatter.maximumFractionDigits = 0
     }
@@ -1016,20 +1094,16 @@ extension Double {
   }
 
   var asNumberCompact: String {
-    // Remove decimals for whole numbers
-    if self.truncatingRemainder(dividingBy: 1) == 0 {
-      return String(Int(self))
-    }
-    return String(format: "%.2f", self)
+    formattedAsIntOrDecimal
   }
 }
 
-#Preview("Default Theme") {
+#Preview("Default (Dark)") {
   ContentView()
     .environmentObject(WidgetLaunchData())
 }
 
-#Preview("Default Theme (Light Mode)") {
+#Preview("Default (Light)") {
   ContentView()
     .environmentObject(WidgetLaunchData())
     .preferredColorScheme(.light)
