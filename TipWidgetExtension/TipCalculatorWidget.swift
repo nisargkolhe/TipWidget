@@ -157,15 +157,9 @@ struct ConfigurableTipPreset: Identifiable, Hashable, Codable {
   var label: String {
     switch type {
     case .percentage:
-      if value.truncatingRemainder(dividingBy: 1) == 0 {
-        return "\(Int(value))%"
-      }
-      return String(format: "%.1f%%", value)
+      return value.isWholeNumber ? "\(Int(value))%" : String(format: "%.1f%%", value)
     case .fixed:
-      if value.truncatingRemainder(dividingBy: 1) == 0 {
-        return "$\(Int(value))"
-      }
-      return String(format: "$%.2f", value)
+      return "$\(value.formattedAsIntOrDecimal)"
     }
   }
 
@@ -300,8 +294,14 @@ class WidgetDataManager {
   }
 }
 
-// MARK: - Currency Extension
+// MARK: - Number Formatting Helpers
 extension Double {
+  var isWholeNumber: Bool { truncatingRemainder(dividingBy: 1) == 0 }
+
+  var formattedAsIntOrDecimal: String {
+    isWholeNumber ? String(Int(self)) : String(format: "%.2f", self)
+  }
+
   var widgetCurrency: String {
     let formatter = NumberFormatter()
     formatter.numberStyle = .currency
@@ -315,8 +315,7 @@ extension Double {
     formatter.numberStyle = .currency
     formatter.locale = Locale.current
 
-    // Check if the value is a whole number (no cents)
-    if self.truncatingRemainder(dividingBy: 1) == 0 {
+    if isWholeNumber {
       formatter.minimumFractionDigits = 0
       formatter.maximumFractionDigits = 0
     }
@@ -936,58 +935,10 @@ struct InteractiveTipWidgetView: View {
   )
   TipWidgetEntry(
     date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
-    presets: defaultTipPresets,
-    colorTheme: .blue
-  )
-  TipWidgetEntry(
-    date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
+    billAmountString: "42",
+    selectedTipType: "fixed",
+    selectedTipValue: 10.0,
     presets: defaultTipPresets,
     colorTheme: .purple
-  )
-  TipWidgetEntry(
-    date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
-    presets: defaultTipPresets,
-    colorTheme: .orange
-  )
-  TipWidgetEntry(
-    date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
-    presets: defaultTipPresets,
-    colorTheme: .pink
-  )
-  TipWidgetEntry(
-    date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
-    presets: defaultTipPresets,
-    colorTheme: .teal
-  )
-  TipWidgetEntry(
-    date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
-    presets: defaultTipPresets,
-    colorTheme: .blush
-  )
-  TipWidgetEntry(
-    date: Date(),
-    billAmountString: "85.50",
-    selectedTipType: "percentage",
-    selectedTipValue: 18.0,
-    presets: defaultTipPresets,
-    colorTheme: .graphite
   )
 }

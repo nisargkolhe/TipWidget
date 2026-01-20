@@ -27,15 +27,9 @@ struct ConfigurableTipPreset: Identifiable, Hashable, Codable {
   var label: String {
     switch type {
     case .percentage:
-      if value.truncatingRemainder(dividingBy: 1) == 0 {
-        return "\(Int(value))%"
-      }
-      return String(format: "%.1f%%", value)
+      return value.isWholeNumber ? "\(Int(value))%" : String(format: "%.1f%%", value)
     case .fixed:
-      if value.truncatingRemainder(dividingBy: 1) == 0 {
-        return "$\(Int(value))"
-      }
-      return String(format: "$%.2f", value)
+      return "$\(value.formattedAsIntOrDecimal)"
     }
   }
 
@@ -327,33 +321,14 @@ extension Int {
   }
 }
 
-// MARK: - Tip Calculation
-struct TipCalculation {
-  let billAmount: Double
-  let tipPercentage: Int
-  let splitCount: Int
-
-  var tipAmount: Double {
-    billAmount * (Double(tipPercentage) / 100.0)
-  }
-
-  var totalAmount: Double {
-    billAmount + tipAmount
-  }
-
-  var perPersonAmount: Double {
-    guard splitCount > 0 else { return totalAmount }
-    return totalAmount / Double(splitCount)
-  }
-
-  var perPersonTip: Double {
-    guard splitCount > 0 else { return tipAmount }
-    return tipAmount / Double(splitCount)
-  }
-}
-
-// MARK: - Currency Formatter
+// MARK: - Number Formatting Helpers
 extension Double {
+  var isWholeNumber: Bool { truncatingRemainder(dividingBy: 1) == 0 }
+
+  var formattedAsIntOrDecimal: String {
+    isWholeNumber ? String(Int(self)) : String(format: "%.2f", self)
+  }
+
   var asCurrency: String {
     let formatter = NumberFormatter()
     formatter.numberStyle = .currency
