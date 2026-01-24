@@ -1,4 +1,4 @@
-# Tipsy - Frequently Asked Questions
+# tippr - Frequently Asked Questions
 
 ## Getting Started
 
@@ -6,13 +6,13 @@
 
 1. long-press on your home screen until the apps start jiggling
 2. tap the "+" button in the top left corner
-3. search for "tipsy" in the widget gallery
+3. search for "tippr" in the widget gallery
 4. select the large widget size
 5. tap "add widget" and place it where you want
 
 ### why is the widget not showing my calculations?
 
-make sure you've opened the tipsy app at least once after installing. this sets up the connection between the app and widget.
+make sure you've opened the tippr app at least once after installing. this sets up the connection between the app and widget.
 
 ---
 
@@ -62,7 +62,7 @@ tap the palette icon in the top right corner of the app to open the theme picker
 
 ### what themes are available?
 
-tipsy includes 9 themes:
+tippr includes 9 themes:
 - default (follows system)
 - mint (green)
 - ocean (blue)
@@ -81,13 +81,13 @@ yes! all themes support both light and dark mode and will adapt to your system s
 
 ## Privacy & Data
 
-### does tipsy collect my data?
+### does tippr collect my data?
 
-nope. tipsy doesn't collect, store, or transmit any personal data. everything stays on your device.
+nope. tippr doesn't collect, store, or transmit any personal data. everything stays on your device.
 
 ### does the app need an internet connection?
 
-no. tipsy works completely offline.
+no. tippr works completely offline.
 
 ### what happens to my data if i delete the app?
 
@@ -108,7 +108,7 @@ presets are stored locally on your device. if you reinstalled the app or restore
 ### the widget isn't updating
 
 try these steps:
-1. open the tipsy app
+1. open the tippr app
 2. make a small change (enter a number, then delete it)
 3. the widget should refresh
 
@@ -124,7 +124,7 @@ we'd love to hear from you! email us at [your-email@example.com]
 
 ### where can i leave a review?
 
-if you're enjoying tipsy, we'd really appreciate a review on the app store. it helps others find the app!
+if you're enjoying tippr, we'd really appreciate a review on the app store. it helps others find the app!
 
 ---
 

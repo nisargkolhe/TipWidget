@@ -10,7 +10,7 @@ import WidgetKit
 
 // MARK: - Animation Constants
 private extension Animation {
-  static let tipsy = Animation.spring(response: 0.3, dampingFraction: 0.7)
+  static let tippr = Animation.spring(response: 0.3, dampingFraction: 0.7)
 }
 
 enum EditingField {
@@ -257,7 +257,7 @@ struct ContentView: View {
       }
     }
     .onChange(of: useCustomTipAmount) { _, isCustom in
-      withAnimation(.tipsy) {
+      withAnimation(.tippr) {
         if isCustom {
           editingField = .tip
         } else {
@@ -323,7 +323,7 @@ struct ContentView: View {
   // MARK: - Toolbar View
   private var toolbarView: some View {
     HStack {
-      Text("tipsy.")
+      Text("tippr.")
         .font(.system(size: 28, weight: .bold, design: .rounded))
         .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
 
@@ -380,7 +380,7 @@ struct ContentView: View {
         .padding(.vertical, verticalPadding)
         .contentShape(Rectangle())
         .onTapGesture {
-          withAnimation(.tipsy) {
+          withAnimation(.tippr) {
             editingField = .bill
           }
         }
@@ -435,7 +435,7 @@ struct ContentView: View {
         .padding(.vertical, verticalPadding)
         .contentShape(Rectangle())
         .onTapGesture {
-          withAnimation(.tipsy) {
+          withAnimation(.tippr) {
             if !useCustomTipAmount {
               // Convert current percentage tip to custom amount
               let currentTip = tipAmount
@@ -518,7 +518,7 @@ struct ContentView: View {
         HStack(spacing: 10 * scale) {
           Button {
             if numberOfPeople > 1 {
-              withAnimation(.tipsy) {
+              withAnimation(.tippr) {
                 numberOfPeople -= 1
               }
             }
@@ -548,7 +548,7 @@ struct ContentView: View {
 
           Button {
             if numberOfPeople < 99 {
-              withAnimation(.tipsy) {
+              withAnimation(.tippr) {
                 numberOfPeople += 1
               }
             }
@@ -635,7 +635,7 @@ struct ContentView: View {
           let isSelected = isPresetSelected(preset)
           Button {
             isSliderDragging = false
-            withAnimation(.tipsy) {
+            withAnimation(.tippr) {
               selectPreset(preset)
             }
           } label: {
@@ -827,7 +827,7 @@ struct ContentView: View {
   }
 
   private func clearAll() {
-    withAnimation(.tipsy) {
+    withAnimation(.tippr) {
       billAmountString = ""
       customTipAmount = ""
       tipPercentage = 18

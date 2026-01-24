@@ -14,17 +14,17 @@ struct OnboardingView: View {
 
   private let pages: [OnboardingPage] = [
     OnboardingPage(
-      title: "Welcome to Tipsy",
+      title: "Welcome to tippr",
       subtitle: "Calculate tips quickly and easily",
       systemImage: "dollarsign.circle.fill",
-      description: "Tipsy helps you calculate tips in seconds. Enter your bill amount, select a tip percentage, and see your total instantly.",
+      description: "tippr helps you calculate tips in seconds. Enter your bill amount, select a tip percentage, and see your total instantly.",
       color: .green
     ),
     OnboardingPage(
       title: "Add the Widget",
       subtitle: "Quick access from your home screen",
       systemImage: "square.grid.2x2.fill",
-      description: "Long-press on your home screen, tap the + button in the top corner, search for \"Tipsy\", and add the large widget for a full calculator experience.",
+      description: "Long-press on your home screen, tap the + button in the top corner, search for \"tippr\", and add the large widget for a full calculator experience.",
       color: .blue
     ),
     OnboardingPage(

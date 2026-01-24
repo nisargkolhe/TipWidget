@@ -1,10 +1,10 @@
-# Privacy Policy for Tipsy - Tip Calculator
+# Privacy Policy for tippr - Tip Calculator
 
 **Last Updated: January 16, 2026**
 
 ## Overview
 
-Tipsy ("we", "our", or "the app") is committed to protecting your privacy. This privacy policy explains how we handle your information when you use our tip calculator app.
+tippr ("we", "our", or "the app") is committed to protecting your privacy. This privacy policy explains how we handle your information when you use our tip calculator app.
 
 **The short version: We don't collect any of your data. Period.**
 
@@ -12,11 +12,11 @@ Tipsy ("we", "our", or "the app") is committed to protecting your privacy. This 
 
 **None.**
 
-Tipsy does not collect, store, transmit, or share any personal information or usage data. The app operates entirely offline and locally on your device.
+tippr does not collect, store, transmit, or share any personal information or usage data. The app operates entirely offline and locally on your device.
 
 ## Data Storage
 
-All data you enter into Tipsy (bill amounts, tip percentages, theme preferences, and custom presets) is stored locally on your device using Apple's standard app storage mechanisms. This data:
+All data you enter into tippr (bill amounts, tip percentages, theme preferences, and custom presets) is stored locally on your device using Apple's standard app storage mechanisms. This data:
 
 - Never leaves your device
 - Is not transmitted to any servers
@@ -25,7 +25,7 @@ All data you enter into Tipsy (bill amounts, tip percentages, theme preferences,
 
 ## Third-Party Services
 
-Tipsy does not use any third-party services, analytics, advertising, or tracking tools. We do not integrate with any external platforms that could collect your data.
+tippr does not use any third-party services, analytics, advertising, or tracking tools. We do not integrate with any external platforms that could collect your data.
 
 ## Analytics and Tracking
 
@@ -39,19 +39,19 @@ We do not use any analytics or tracking tools. We have no way of knowing:
 
 ## Advertising
 
-Tipsy does not contain any advertisements and never will.
+tippr does not contain any advertisements and never will.
 
 ## Internet Connection
 
-Tipsy does not require an internet connection to function. The app works completely offline. No data is ever sent over the network.
+tippr does not require an internet connection to function. The app works completely offline. No data is ever sent over the network.
 
 ## Children's Privacy
 
-Tipsy does not collect any personal information from anyone, including children under 13. The app is safe for users of all ages.
+tippr does not collect any personal information from anyone, including children under 13. The app is safe for users of all ages.
 
 ## Widget Data
 
-The home screen widget shares data with the main app using Apple's App Groups feature. This data (bill amount, tip selection, theme preference) is stored securely on your device and is only shared between the Tipsy app and its widget. This data never leaves your device.
+The home screen widget shares data with the main app using Apple's App Groups feature. This data (bill amount, tip selection, theme preference) is stored securely on your device and is only shared between the tippr app and its widget. This data never leaves your device.
 
 ## Your Rights
 
@@ -83,4 +83,4 @@ If you have any questions about this privacy policy, you can contact us at:
 - ✅ All data stays on your device
 - ✅ Safe for all ages
 
-Thank you for using Tipsy!
+Thank you for using tippr!
