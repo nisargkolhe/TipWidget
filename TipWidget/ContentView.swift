@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import VisionKit
 import WidgetKit
 
 // MARK: - Animation Constants
@@ -92,6 +93,9 @@ struct ContentView: View {
   // Color theme
   @State private var selectedTheme: ColorTheme = TipDataManager.shared.colorTheme
   @State private var showThemePicker: Bool = false
+
+  // Receipt scanner
+  @State private var showReceiptScanner: Bool = false
 
   private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
 
@@ -289,6 +293,20 @@ struct ContentView: View {
       .presentationDetents([.height(360)])
       .presentationDragIndicator(.visible)
     }
+    .fullScreenCover(isPresented: $showReceiptScanner) {
+      ReceiptScannerView(
+        tipPresets: tipPresets,
+        theme: selectedTheme,
+        onAmountSelected: { amount in
+          billAmountString = amount
+          editingField = .bill
+          showReceiptScanner = false
+        },
+        onDismiss: {
+          showReceiptScanner = false
+        }
+      )
+    }
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .active {
         // Reload presets and theme when app becomes active
@@ -328,6 +346,18 @@ struct ContentView: View {
         .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
 
       Spacer()
+
+      if DataScannerViewController.isSupported {
+        Button {
+          showReceiptScanner = true
+        } label: {
+          Label("Scan Receipt", systemImage: "camera.viewfinder")
+            .labelStyle(.iconOnly)
+            .foregroundStyle(selectedTheme.accentColor)
+            .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.borderless)
+      }
 
       Button {
         showThemePicker = true

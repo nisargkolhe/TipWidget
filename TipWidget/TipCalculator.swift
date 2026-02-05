@@ -219,6 +219,7 @@ enum SharedKeys {
 }
 
 // MARK: - Shared Data Manager
+@MainActor
 class TipDataManager {
   static let shared = TipDataManager()
 
