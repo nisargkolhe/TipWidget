@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import VisionKit
 
 /// Shared state for passing widget data to the app
 class WidgetLaunchData: ObservableObject {
@@ -24,10 +25,12 @@ class WidgetLaunchData: ObservableObject {
 struct TipWidgetApp: App {
   @StateObject private var widgetLaunchData = WidgetLaunchData()
   @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+  @State private var showCalculator = false
+  @State private var scannedBillAmount: String? = nil
 
   var body: some Scene {
     WindowGroup {
-      ContentView()
+      mainView
         .environmentObject(widgetLaunchData)
         .onOpenURL { url in
           handleWidgetURL(url)
@@ -35,6 +38,44 @@ struct TipWidgetApp: App {
         .fullScreenCover(isPresented: $showOnboarding) {
           OnboardingView(isPresented: $showOnboarding)
         }
+        .onChange(of: widgetLaunchData.billAmount) { _, newValue in
+          // When widget URL provides a bill amount, show the calculator
+          if newValue != nil {
+            showCalculator = true
+          }
+        }
+    }
+  }
+
+  @ViewBuilder
+  private var mainView: some View {
+    if DataScannerViewController.isSupported {
+      // Camera-first flow: CameraScannerView is the root
+      CameraScannerView(
+        tipPresets: TipDataManager.shared.tipPresets,
+        theme: TipDataManager.shared.colorTheme,
+        onAmountSelected: { amount in
+          scannedBillAmount = amount
+          showCalculator = true
+        },
+        onManualEntry: {
+          scannedBillAmount = nil
+          showCalculator = true
+        }
+      )
+      .fullScreenCover(isPresented: $showCalculator) {
+        ContentView(
+          initialBillAmount: scannedBillAmount,
+          onDismiss: {
+            showCalculator = false
+            scannedBillAmount = nil
+          }
+        )
+        .environmentObject(widgetLaunchData)
+      }
+    } else {
+      // Fallback for devices without camera/DataScanner support
+      ContentView(initialBillAmount: nil, onDismiss: nil)
     }
   }
 

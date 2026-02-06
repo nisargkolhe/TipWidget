@@ -62,6 +62,10 @@ struct ContentView: View {
   @Environment(\.colorScheme) private var colorScheme
   @EnvironmentObject var widgetLaunchData: WidgetLaunchData
 
+  // Navigation from camera
+  let initialBillAmount: String?
+  let onDismiss: (() -> Void)?
+
   @State private var billAmountString: String = ""
   @State private var tipPercentage: Double = TipDataManager.shared.lastPresetValue
   @State private var customTipAmount: String = {
@@ -94,8 +98,13 @@ struct ContentView: View {
   @State private var selectedTheme: ColorTheme = TipDataManager.shared.colorTheme
   @State private var showThemePicker: Bool = false
 
-  // Receipt scanner
+  // Receipt scanner (legacy, for devices without camera-first)
   @State private var showReceiptScanner: Bool = false
+
+  init(initialBillAmount: String? = nil, onDismiss: (() -> Void)? = nil) {
+    self.initialBillAmount = initialBillAmount
+    self.onDismiss = onDismiss
+  }
 
   private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
 
@@ -307,6 +316,12 @@ struct ContentView: View {
         }
       )
     }
+    .onAppear {
+      // Apply initial bill amount from camera scanner
+      if let initial = initialBillAmount {
+        billAmountString = initial
+      }
+    }
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .active {
         // Reload presets and theme when app becomes active
@@ -347,7 +362,19 @@ struct ContentView: View {
 
       Spacer()
 
-      if DataScannerViewController.isSupported {
+      // Show "Scan" button to return to camera when presented from camera-first flow
+      if let dismiss = onDismiss {
+        Button {
+          dismiss()
+        } label: {
+          Label("Scan", systemImage: "camera.viewfinder")
+            .labelStyle(.iconOnly)
+            .foregroundStyle(selectedTheme.accentColor)
+            .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.borderless)
+      } else if DataScannerViewController.isSupported {
+        // Legacy: show receipt scanner button when not in camera-first flow
         Button {
           showReceiptScanner = true
         } label: {
