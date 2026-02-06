@@ -324,8 +324,8 @@ struct ContentView: View {
       // Background: semi-transparent when over camera to show captured receipt image
       if isSheetOverCamera {
         // Semi-transparent overlay so receipt image shows through
-        Color.black.opacity(isInScanningMode ? 0 : 0.4)
-          .ignoresSafeArea()
+//        Color.black.opacity(isInScanningMode ? 0 : 0.4)
+//          .ignoresSafeArea()
       } else {
         // Full gradient for standalone mode
         LinearGradient(
@@ -661,6 +661,7 @@ struct ContentView: View {
       } else {
         // Normal calculator mode
         normalCalculatorCard
+              .padding(.top)
       }
     }
   }
@@ -688,11 +689,6 @@ struct ContentView: View {
       }
     }
     .padding(20)
-    .background {
-      RoundedRectangle(cornerRadius: 20, style: .continuous)
-        .fill(.ultraThinMaterial)
-        .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
-    }
     // Force re-render when scan state or progress changes
     .id(scannerStateIdentifier)
     .animation(.easeInOut(duration: 0.2), value: scannerMode.scanState)
@@ -882,8 +878,6 @@ struct ContentView: View {
           .padding(.bottom, 8)
         }
 
-        Spacer(minLength: 4)
-
         // Bill row
         HStack {
           Text("Bill")
@@ -1039,6 +1033,8 @@ struct ContentView: View {
               Label("Copy Per Person", systemImage: "doc.on.doc")
             }
           }
+        } else {
+            Spacer()
         }
 
         // Split controls
@@ -1094,7 +1090,7 @@ struct ContentView: View {
         }
         .padding(.top, 2 * scale)
 
-        Spacer(minLength: 4)
+        Spacer()
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 8)

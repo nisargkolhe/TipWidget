@@ -159,6 +159,15 @@ struct CameraSheetRootView: View {
         sheetDetent = .expanded
       }
     }
+    .onChange(of: sheetDetent) { oldValue, newValue in
+      // Detect user swiping down from expanded to collapsed
+      if oldValue == .expanded && newValue == .collapsed {
+        // If we were in full calculator mode, exit back to scanning
+        if showFullCalculator {
+          exitFullCalculator()
+        }
+      }
+    }
   }
 
   // MARK: - Sheet Content View
@@ -305,10 +314,14 @@ struct CameraSheetRootView: View {
           withAnimation {
             scanState = .detected(amount)
           }
+          // Only capture and freeze when starting confirmation (after stability check passes)
           captureAndFreeze()
           startConfirmation(for: amount)
         } else if case .detected = scanState {
-          // Already detected, start confirming
+          // Already detected, start confirming - capture if not already frozen
+          if !isCameraFrozen {
+            captureAndFreeze()
+          }
           startConfirmation(for: amount)
         }
       }
@@ -317,19 +330,19 @@ struct CameraSheetRootView: View {
       stableAmount = amount
       stableAmountTime = now
 
-      // Show detected state but don't start confirmation yet
+      // Show detected state but DON'T freeze camera yet - wait for stability
       if case .scanning = scanState {
         withAnimation {
           scanState = .detected(amount)
         }
-        captureAndFreeze()
+        // Don't captureAndFreeze() here - camera stays live until amount is stable
       } else if case .detected(let oldAmount) = scanState, abs(oldAmount - amount) >= 0.01 {
         // Amount changed, reset confirmation and update
         confirmationTask?.cancel()
         confirmationProgress = 0
-        // Don't unfreeze - just update the state and recapture
-        // The new capture will replace the old one
-        captureAndFreeze()
+        // Unfreeze camera since amount changed - need fresh capture when stable
+        isCameraFrozen = false
+        capturedImage = nil
         withAnimation {
           scanState = .detected(amount)
         }
