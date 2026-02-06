@@ -165,6 +165,9 @@ struct CameraSheetRootView: View {
 
   @ViewBuilder
   private var sheetContentView: some View {
+    // Determine if we should show scanner-related UI or full calculator
+    let isExpandedManualEntry = !showFullCalculator && sheetDetent == .expanded
+
     ContentView(
       scannerMode: showFullCalculator ? .disabled : .active(
         scanState: scanState,
@@ -176,11 +179,11 @@ struct CameraSheetRootView: View {
       ),
       isSheetOverCamera: true,  // Always use vertical sheet layout
       initialBillAmount: confirmedBillAmount,
-      onDismiss: showFullCalculator ? { exitFullCalculator() } : nil,
+      onDismiss: (showFullCalculator || isExpandedManualEntry) ? { collapseToScanning() } : nil,
       sheetDetent: $sheetDetent
     )
-    // Force view recreation when bill amount changes from scanner
-    .id(confirmedBillAmount ?? "no-amount")
+    // Force view recreation only when confirmed bill amount changes from scanner
+    .id(showFullCalculator ? (confirmedBillAmount ?? "calculator") : "scanning")
     .environmentObject(widgetLaunchData)
   }
 
@@ -430,10 +433,15 @@ struct CameraSheetRootView: View {
 
   private func enterManualMode() {
     confirmationTask?.cancel()
-    confirmedBillAmount = nil
-    showFullCalculator = true
+    stableAmount = nil
+    stableAmountTime = .distantPast
+    confirmationProgress = 0
+    timeoutTask?.cancel()
 
+    // Don't change showFullCalculator - just expand the sheet
+    // The sheet will show calculator mode because detent is expanded
     withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+      scanState = .scanning  // Reset scan state so we're not showing detected amount
       sheetDetent = .expanded
     }
   }
@@ -445,6 +453,20 @@ struct CameraSheetRootView: View {
 
     withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
       sheetDetent = .collapsed
+    }
+  }
+
+  private func collapseToScanning() {
+    // If we were in full calculator mode with a confirmed amount, exit completely
+    if showFullCalculator {
+      exitFullCalculator()
+    } else {
+      // Just collapse back to scanning mode (manual entry -> back to scan)
+      withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+        sheetDetent = .collapsed
+      }
+      // Restart timeout timer for scanning
+      startTimeoutTimer()
     }
   }
 
