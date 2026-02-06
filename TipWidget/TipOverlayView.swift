@@ -7,10 +7,10 @@
 
 import SwiftUI
 
-/// Displays the captured receipt image as a static background with tip controls overlay.
-/// This view is shown after the user confirms a scanned bill amount.
+/// Displays the captured receipt image with a draggable bottom sheet for tip controls.
+/// The sheet can be swiped up to expand, causing the receipt image to shrink and fade.
 struct TipOverlayView: View {
-  /// The captured receipt image to display as background
+  /// The captured receipt image to display above the sheet
   let capturedImage: UIImage?
 
   /// The detected/entered bill amount
@@ -28,7 +28,25 @@ struct TipOverlayView: View {
   /// Callback to dismiss to the calculator view
   let onDismiss: () -> Void
 
-  // MARK: - State Variables
+  // MARK: - Sheet State
+
+  /// Sheet height detents
+  private enum SheetDetent: CGFloat {
+    case collapsed = 360    // Minimum height showing basic controls
+    case medium = 500       // Mid-point
+    case expanded = 680     // Full controls visible
+  }
+
+  /// Current sheet height
+  @State private var sheetHeight: CGFloat = SheetDetent.collapsed.rawValue
+
+  /// Drag gesture offset
+  @GestureState private var dragOffset: CGFloat = 0
+
+  /// Safe area insets for layout calculations
+  @State private var safeAreaBottom: CGFloat = 0
+
+  // MARK: - Tip Calculator State
 
   /// The bill amount as editable string
   @State private var billAmountString: String = ""
@@ -73,30 +91,64 @@ struct TipOverlayView: View {
     Array(tipPresets.prefix(3))
   }
 
+  /// Current effective sheet height including drag
+  private var effectiveSheetHeight: CGFloat {
+    let height = sheetHeight - dragOffset
+    return min(max(height, SheetDetent.collapsed.rawValue), SheetDetent.expanded.rawValue)
+  }
+
+  /// Progress from collapsed (0) to expanded (1)
+  private var expansionProgress: CGFloat {
+    let range = SheetDetent.expanded.rawValue - SheetDetent.collapsed.rawValue
+    let progress = (effectiveSheetHeight - SheetDetent.collapsed.rawValue) / range
+    return min(max(progress, 0), 1)
+  }
+
+  /// Image scale based on sheet expansion
+  private var imageScale: CGFloat {
+    1.0 - (expansionProgress * 0.7)  // Scale from 1.0 to 0.3
+  }
+
+  /// Image opacity based on sheet expansion
+  private var imageOpacity: CGFloat {
+    1.0 - expansionProgress  // Fade from 1.0 to 0.0
+  }
+
   // MARK: - Body
 
   var body: some View {
-    ZStack {
-      // Background: Captured receipt image or fallback gradient
-      backgroundView
+    GeometryReader { geometry in
+      let screenHeight = geometry.size.height
+      let availableImageHeight = screenHeight - effectiveSheetHeight + safeAreaBottom
 
-      // Semi-transparent overlay for readability
-      Color.black.opacity(0.4)
-        .ignoresSafeArea()
+      ZStack(alignment: .bottom) {
+        // Background color
+        Color.black
+          .ignoresSafeArea()
 
-      // Main content overlay
-      VStack {
-        Spacer()
+        // Receipt image (fits above the sheet)
+        VStack {
+          if availableImageHeight > 50 {
+            imageView
+              .frame(height: max(availableImageHeight - 20, 100))
+              .scaleEffect(imageScale)
+              .opacity(imageOpacity)
+              .clipped()
+          }
+          Spacer()
+        }
 
-        overlayCard
-          .padding(.horizontal, 16)
-          .padding(.bottom, 16)
+        // Draggable bottom sheet
+        bottomSheet
+          .frame(height: effectiveSheetHeight)
+          .gesture(dragGesture)
+      }
+      .onAppear {
+        safeAreaBottom = geometry.safeAreaInsets.bottom
+        billAmountString = billAmount
       }
     }
-    .onAppear {
-      // Initialize bill amount string from passed value
-      billAmountString = billAmount
-    }
+    .ignoresSafeArea(.container, edges: .bottom)
     .onTapGesture {
       // Dismiss keyboard when tapping outside
       isBillFieldFocused = false
@@ -104,63 +156,139 @@ struct TipOverlayView: View {
     }
   }
 
-  // MARK: - Background View
+  // MARK: - Image View
 
   @ViewBuilder
-  private var backgroundView: some View {
+  private var imageView: some View {
     if let image = capturedImage {
       Image(uiImage: image)
         .resizable()
-        .aspectRatio(contentMode: .fill)
-        .ignoresSafeArea()
+        .aspectRatio(contentMode: .fit)
+        .cornerRadius(16)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
     } else {
-      // Fallback gradient when no image is available
-      LinearGradient(
-        colors: [Color.gray.opacity(0.3), Color.gray.opacity(0.5)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-      )
-      .ignoresSafeArea()
+      // Fallback when no image
+      RoundedRectangle(cornerRadius: 16)
+        .fill(Color.gray.opacity(0.3))
+        .overlay {
+          VStack(spacing: 12) {
+            Image(systemName: "doc.text.viewfinder")
+              .font(.system(size: 48))
+              .foregroundStyle(.secondary)
+            Text("Receipt")
+              .font(.system(size: 16, weight: .medium, design: .rounded))
+              .foregroundStyle(.secondary)
+          }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
     }
   }
 
-  // MARK: - Overlay Card
+  // MARK: - Bottom Sheet
 
-  private var overlayCard: some View {
-    VStack(spacing: 16) {
-      // Bill amount display (tappable to edit)
-      billAmountRow
+  private var bottomSheet: some View {
+    VStack(spacing: 0) {
+      // Drag handle
+      dragHandle
 
-      // Tip row
-      tipRow
+      // Content
+      ScrollView {
+        VStack(spacing: 16) {
+          // Bill amount display (tappable to edit)
+          billAmountRow
 
-      // Divider
-      Rectangle()
-        .fill(Color.white.opacity(0.3))
-        .frame(height: 1)
+          // Tip row
+          tipRow
 
-      // Total row
-      totalRow
+          // Divider
+          Rectangle()
+            .fill(Color.white.opacity(0.3))
+            .frame(height: 1)
 
-      // Per person row (only when splitting)
-      if numberOfPeople > 1 {
-        perPersonRow
+          // Total row
+          totalRow
+
+          // Per person row (only when splitting)
+          if numberOfPeople > 1 {
+            perPersonRow
+          }
+
+          // Tip presets (3 buttons)
+          presetButtons
+
+          // Tip slider
+          tipSlider
+
+          // Split stepper
+          splitStepper
+
+          // Action buttons
+          actionButtons
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
       }
-
-      // Tip presets (3 buttons)
-      presetButtons
-
-      // Tip slider
-      tipSlider
-
-      // Split stepper
-      splitStepper
-
-      // Action buttons
-      actionButtons
+      .scrollDisabled(effectiveSheetHeight < SheetDetent.medium.rawValue)
     }
-    .padding(20)
-    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    .background {
+      RoundedRectangle(cornerRadius: 24, style: .continuous)
+        .fill(.ultraThinMaterial)
+        .shadow(color: .black.opacity(0.3), radius: 20, y: -5)
+    }
+  }
+
+  // MARK: - Drag Handle
+
+  private var dragHandle: some View {
+    VStack(spacing: 8) {
+      Capsule()
+        .fill(Color.white.opacity(0.4))
+        .frame(width: 40, height: 5)
+        .padding(.top, 10)
+    }
+    .padding(.bottom, 8)
+  }
+
+  // MARK: - Drag Gesture
+
+  private var dragGesture: some Gesture {
+    DragGesture()
+      .updating($dragOffset) { value, state, _ in
+        state = value.translation.height
+      }
+      .onEnded { value in
+        let velocity = value.predictedEndTranslation.height - value.translation.height
+        let newHeight = sheetHeight - value.translation.height
+
+        withAnimation(.interactiveSpring(response: 0.35, dampingFraction: 0.75)) {
+          // Determine target detent based on velocity and position
+          if velocity < -100 {
+            // Fast swipe up - go to next detent
+            if sheetHeight <= SheetDetent.collapsed.rawValue {
+              sheetHeight = SheetDetent.medium.rawValue
+            } else {
+              sheetHeight = SheetDetent.expanded.rawValue
+            }
+          } else if velocity > 100 {
+            // Fast swipe down - go to previous detent
+            if sheetHeight >= SheetDetent.expanded.rawValue {
+              sheetHeight = SheetDetent.medium.rawValue
+            } else {
+              sheetHeight = SheetDetent.collapsed.rawValue
+            }
+          } else {
+            // Snap to nearest detent
+            let detents: [CGFloat] = [
+              SheetDetent.collapsed.rawValue,
+              SheetDetent.medium.rawValue,
+              SheetDetent.expanded.rawValue
+            ]
+            sheetHeight = detents.min(by: { abs($0 - newHeight) < abs($1 - newHeight) }) ?? SheetDetent.collapsed.rawValue
+          }
+        }
+      }
   }
 
   // MARK: - Bill Amount Row
@@ -197,6 +325,8 @@ struct TipOverlayView: View {
       withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
         isEditingBillAmount = true
         isBillFieldFocused = true
+        // Expand sheet when editing
+        sheetHeight = SheetDetent.expanded.rawValue
       }
     }
   }

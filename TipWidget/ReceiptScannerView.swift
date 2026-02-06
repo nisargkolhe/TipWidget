@@ -232,36 +232,6 @@ struct CameraScannerView: View {
 
       Divider()
 
-      // Preset tip previews
-      HStack(spacing: 6) {
-        ForEach(tipPresets) { preset in
-          let tip = preset.tipAmount(for: bill)
-          let total = bill + tip
-          Button {
-            confirmImmediately(bill: bill)
-          } label: {
-            VStack(spacing: 4) {
-              Text(preset.label)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(.secondary)
-              Text(tip.asCurrencyCompact)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(theme.accentColor)
-              Text(total.asCurrencyCompact)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background {
-              RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.ultraThinMaterial)
-            }
-          }
-          .buttonStyle(.plain)
-        }
-      }
-
       // Use This Amount button (tapping immediately confirms)
       Button {
         confirmImmediately(bill: bill)
