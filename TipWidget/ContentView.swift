@@ -94,6 +94,58 @@ struct FallingEmojiView: View {
   }
 }
 
+// MARK: - Confirmation Progress Bar
+/// A progress bar that animates smoothly from 0 to 1 when it appears.
+/// Uses internal @State to drive a single smooth animation, avoiding
+/// the flashing that occurs when external state updates the view repeatedly.
+struct ConfirmationProgressBar: View {
+  let progress: Double
+  let accentColor: Color
+
+  /// Internal animated progress - starts at 0, animates to target
+  @State private var animatedProgress: Double = 0
+
+  /// Duration for the progress animation (matches confirmation duration)
+  private let animationDuration: Double = 1.5
+
+  var body: some View {
+    VStack(spacing: 4) {
+      GeometryReader { geometry in
+        ZStack(alignment: .leading) {
+          RoundedRectangle(cornerRadius: 2)
+            .fill(Color.gray.opacity(0.3))
+            .frame(height: 4)
+
+          RoundedRectangle(cornerRadius: 2)
+            .fill(accentColor)
+            .frame(width: geometry.size.width * animatedProgress, height: 4)
+        }
+      }
+      .frame(height: 4)
+
+      Text("Confirming...")
+        .font(.system(size: 12, weight: .medium, design: .rounded))
+        .foregroundStyle(.secondary)
+    }
+    .onAppear {
+      // Start with 0, then animate to 1 over the duration
+      animatedProgress = 0
+      withAnimation(.linear(duration: animationDuration)) {
+        animatedProgress = 1.0
+      }
+    }
+    .onChange(of: progress) { _, newProgress in
+      // If external progress resets to 0, restart animation
+      if newProgress < 0.1 {
+        animatedProgress = 0
+        withAnimation(.linear(duration: animationDuration)) {
+          animatedProgress = 1.0
+        }
+      }
+    }
+  }
+}
+
 struct ContentView: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.colorScheme) private var colorScheme
@@ -650,6 +702,8 @@ struct ContentView: View {
   }
 
   /// Unique identifier for scanner state to force view updates
+  /// NOTE: Progress is NOT included here - only state transitions should change the ID
+  /// Progress updates should animate the progress bar, not recreate the entire view
   private var scannerStateIdentifier: String {
     switch scannerMode.scanState {
     case .scanning:
@@ -657,8 +711,8 @@ struct ContentView: View {
     case .detected(let amount):
       return "detected-\(amount)"
     case .confirming(let amount):
-      // Include progress in ID so view updates as progress changes
-      return "confirming-\(amount)-\(Int(scannerMode.confirmationProgress * 100))"
+      // Only include the amount, not progress - progress bar animates independently
+      return "confirming-\(amount)"
     case .none:
       return "none"
     }
@@ -727,25 +781,10 @@ struct ContentView: View {
 
       // Confirmation progress bar (only during confirming state)
       if isConfirming {
-        VStack(spacing: 4) {
-          GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-              RoundedRectangle(cornerRadius: 2)
-                .fill(Color.gray.opacity(0.3))
-                .frame(height: 4)
-
-              RoundedRectangle(cornerRadius: 2)
-                .fill(selectedTheme.accentColor)
-                .frame(width: geometry.size.width * scannerMode.confirmationProgress, height: 4)
-                .animation(.linear(duration: 0.05), value: scannerMode.confirmationProgress)
-            }
-          }
-          .frame(height: 4)
-
-          Text("Confirming...")
-            .font(.system(size: 12, weight: .medium, design: .rounded))
-            .foregroundStyle(.secondary)
-        }
+        ConfirmationProgressBar(
+          progress: scannerMode.confirmationProgress,
+          accentColor: selectedTheme.accentColor
+        )
         .transition(.opacity.combined(with: .scale(scale: 0.95)))
       }
 

@@ -369,22 +369,13 @@ struct CameraSheetRootView: View {
       scanState = .confirming(amount)
     }
 
-    // Animate the progress bar
-    let steps = 30
-    let stepDuration = confirmationDuration / Double(steps)
-
+    // The progress bar animates itself via ConfirmationProgressBar's internal state.
+    // We just need to wait for the confirmation duration, then auto-confirm.
+    // No need to update confirmationProgress repeatedly - that caused view flashing.
     confirmationTask = Task {
-      for i in 1...steps {
-        try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
-        guard !Task.isCancelled else { return }
-        await MainActor.run {
-          withAnimation(.linear(duration: stepDuration)) {
-            confirmationProgress = Double(i) / Double(steps)
-          }
-        }
-      }
+      try? await Task.sleep(nanoseconds: UInt64(confirmationDuration * 1_000_000_000))
 
-      // Auto-confirm after progress completes
+      // Auto-confirm after duration completes
       guard !Task.isCancelled else { return }
       await MainActor.run {
         handleUseAmount()
