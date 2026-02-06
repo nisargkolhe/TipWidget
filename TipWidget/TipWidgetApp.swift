@@ -21,25 +21,10 @@ class WidgetLaunchData: ObservableObject {
   }
 }
 
-/// Represents the calculator presentation state with the bill amount and optional captured image.
-/// Using an Identifiable struct ensures SwiftUI's fullScreenCover(item:) receives
-/// the current value at presentation time, not a stale captured value.
-private struct CalculatorPresentation: Identifiable {
-  let id = UUID()
-  let billAmount: String?
-  let capturedImage: UIImage?
-
-  /// Whether this presentation should show the tip overlay (has image) vs calculator
-  var hasCapturedImage: Bool {
-    capturedImage != nil
-  }
-}
-
 @main
 struct TipWidgetApp: App {
   @StateObject private var widgetLaunchData = WidgetLaunchData()
   @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
-  @State private var calculatorPresentation: CalculatorPresentation? = nil
 
   var body: some Scene {
     WindowGroup {
@@ -51,66 +36,17 @@ struct TipWidgetApp: App {
         .fullScreenCover(isPresented: $showOnboarding) {
           OnboardingView(isPresented: $showOnboarding)
         }
-        .onChange(of: widgetLaunchData.billAmount) { _, newValue in
-          // When widget URL provides a bill amount, show the calculator (no image)
-          if newValue != nil {
-            calculatorPresentation = CalculatorPresentation(billAmount: nil, capturedImage: nil)
-          }
-        }
     }
   }
 
   @ViewBuilder
   private var mainView: some View {
     if DataScannerViewController.isSupported {
-      // Camera-first flow: CameraScannerView is the root
-      CameraScannerView(
-        tipPresets: TipDataManager.shared.tipPresets,
-        theme: TipDataManager.shared.colorTheme,
-        onAmountSelected: { amount, image in
-          // Create presentation with the scanned amount and captured image
-          // fullScreenCover(item:) ensures values are passed at presentation time
-          calculatorPresentation = CalculatorPresentation(billAmount: amount, capturedImage: image)
-        },
-        onManualEntry: {
-          // Manual entry goes directly to calculator (no image)
-          calculatorPresentation = CalculatorPresentation(billAmount: nil, capturedImage: nil)
-        }
-      )
-      .fullScreenCover(item: $calculatorPresentation) { presentation in
-        if presentation.hasCapturedImage {
-          // Show TipOverlayView when we have a captured receipt image
-          TipOverlayView(
-            capturedImage: presentation.capturedImage,
-            billAmount: presentation.billAmount ?? "0",
-            theme: TipDataManager.shared.colorTheme,
-            tipPresets: TipDataManager.shared.tipPresets,
-            onRedoScan: {
-              // Return to camera scanner
-              calculatorPresentation = nil
-            },
-            onDismiss: {
-              // Transition to full calculator (keep bill amount, drop image)
-              calculatorPresentation = CalculatorPresentation(
-                billAmount: presentation.billAmount,
-                capturedImage: nil
-              )
-            }
-          )
-        } else {
-          // Show ContentView (calculator) for manual entry or when no image
-          ContentView(
-            initialBillAmount: presentation.billAmount,
-            onDismiss: {
-              calculatorPresentation = nil
-            }
-          )
-          .environmentObject(widgetLaunchData)
-        }
-      }
+      // Camera-first flow: ContentView as bottom sheet over camera
+      CameraSheetRootView()
     } else {
       // Fallback for devices without camera/DataScanner support
-      ContentView(initialBillAmount: nil, onDismiss: nil)
+      ContentView(scannerMode: .disabled)
     }
   }
 
@@ -136,4 +72,401 @@ struct TipWidgetApp: App {
       }
     }
   }
+}
+
+// MARK: - Camera Sheet Root View
+
+/// Root view that displays camera in background with ContentView as a swipeable bottom sheet.
+/// This is the new UX architecture where:
+/// - Camera feed is always visible in background
+/// - ContentView slides up/down as a sheet
+/// - Sheet has collapsed state (scanning mode) and expanded state (calculator mode)
+struct CameraSheetRootView: View {
+  @EnvironmentObject var widgetLaunchData: WidgetLaunchData
+
+  /// The current scan state shared between camera and sheet
+  @State private var scanState: ScanState = .scanning
+
+  /// Reference to the scanner for image capture
+  @State private var scannerController: DataScannerViewController?
+
+  /// Captured receipt image (frozen when amount detected)
+  @State private var capturedImage: UIImage?
+
+  /// Whether camera is frozen (shows captured image instead of live feed)
+  @State private var isCameraFrozen: Bool = false
+
+  /// The sheet detent position
+  @State private var sheetDetent: PresentationDetent = .collapsed
+
+  /// Whether to show the full calculator (after confirmation or manual entry)
+  @State private var showFullCalculator: Bool = false
+
+  /// Bill amount to pass to calculator mode
+  @State private var confirmedBillAmount: String?
+
+  /// Animation states for scanner
+  @State private var scannerPulse: Bool = false
+
+  /// Debouncing for text recognition
+  @State private var lastUpdateTime: Date = .distantPast
+  @State private var parseTask: Task<Void, Never>?
+  @State private var timeoutTask: Task<Void, Never>?
+  @State private var confirmationTask: Task<Void, Never>?
+  @State private var stableAmount: Double?
+  @State private var stableAmountTime: Date = .distantPast
+  @State private var confirmationProgress: Double = 0
+  @State private var showTimeoutHint: Bool = false
+
+  /// Sheet presentation state (always true, sheet is always visible)
+  @State private var isSheetPresented: Bool = true
+
+  private let confirmationDuration: Double = 1.5
+  private let timeoutDuration: UInt64 = 10_000_000_000 // 10 seconds
+  private let stableThreshold: TimeInterval = 0.5
+
+  var body: some View {
+    ZStack {
+      // Background: Camera or captured image
+      cameraLayer
+        .ignoresSafeArea()
+
+      // Scanning indicator (only during scanning state)
+      if case .scanning = scanState, !showFullCalculator {
+        scanningIndicator
+      }
+    }
+    .sheet(isPresented: $isSheetPresented) {
+      // ContentView as bottom sheet
+      sheetContentView
+        .presentationDetents([.collapsed, .expanded], selection: $sheetDetent)
+        .presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.enabled(upThrough: .collapsed))
+        .interactiveDismissDisabled()
+    }
+    .onAppear {
+      startTimeoutTimer()
+      startScannerAnimation()
+    }
+    .onDisappear {
+      cancelAllTasks()
+    }
+    .onChange(of: widgetLaunchData.billAmount) { _, newValue in
+      // When widget URL provides a bill amount, enter full calculator mode
+      if newValue != nil {
+        confirmedBillAmount = newValue
+        showFullCalculator = true
+        sheetDetent = .expanded
+      }
+    }
+  }
+
+  // MARK: - Sheet Content View
+
+  @ViewBuilder
+  private var sheetContentView: some View {
+    ContentView(
+      scannerMode: showFullCalculator ? .disabled : .active(
+        scanState: scanState,
+        confirmationProgress: confirmationProgress,
+        showTimeoutHint: showTimeoutHint,
+        onUseAmount: { handleUseAmount() },
+        onNotRight: { resetToScanning() },
+        onManualEntry: { enterManualMode() }
+      ),
+      initialBillAmount: confirmedBillAmount,
+      onDismiss: showFullCalculator ? { exitFullCalculator() } : nil,
+      sheetDetent: $sheetDetent
+    )
+    .environmentObject(widgetLaunchData)
+  }
+
+  // MARK: - Camera Layer
+
+  @ViewBuilder
+  private var cameraLayer: some View {
+    if isCameraFrozen, let image = capturedImage {
+      // Show frozen captured image
+      Image(uiImage: image)
+        .resizable()
+        .aspectRatio(contentMode: .fill)
+    } else {
+      // Live camera feed
+      DataScannerRepresentable(
+        onTextRecognized: handleRecognizedText,
+        onScannerReady: { scanner in
+          scannerController = scanner
+        }
+      )
+    }
+  }
+
+  // MARK: - Scanning Indicator Animation
+
+  private var scanningIndicator: some View {
+    let theme = TipDataManager.shared.colorTheme
+
+    return VStack {
+      Spacer()
+
+      // Viewfinder-style scanning animation
+      ZStack {
+        // Pulsing rounded rectangle outline
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+          .strokeBorder(theme.accentColor, lineWidth: 3)
+          .frame(width: 200, height: 120)
+          .opacity(scannerPulse ? 0.3 : 0.8)
+
+        // Corner brackets
+        ScannerCorners(color: theme.accentColor, opacity: scannerPulse ? 0.5 : 1.0)
+          .frame(width: 200, height: 120)
+
+        // Scanning line
+        Rectangle()
+          .fill(
+            LinearGradient(
+              colors: [.clear, theme.accentColor.opacity(0.6), .clear],
+              startPoint: .leading,
+              endPoint: .trailing
+            )
+          )
+          .frame(width: 180, height: 2)
+          .offset(y: scannerPulse ? -50 : 50)
+      }
+
+      Spacer()
+      Spacer() // Push indicator above the sheet
+    }
+    .padding(.bottom, 280) // Offset from sheet
+  }
+
+  private func startScannerAnimation() {
+    withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+      scannerPulse = true
+    }
+  }
+
+  // MARK: - Text Recognition & State Machine
+
+  private func handleRecognizedText(_ items: [RecognizedItem]) {
+    guard !showFullCalculator else { return }
+
+    let now = Date()
+    guard now.timeIntervalSince(lastUpdateTime) >= 0.3 else { return }
+    lastUpdateTime = now
+
+    let textItems: [RecognizedTextItem] = items.compactMap {
+      switch $0 {
+      case .text(let text):
+        let bounds = text.bounds
+        let midY = (bounds.topLeft.y + bounds.bottomLeft.y) / 2
+        return RecognizedTextItem(text: text.transcript, midY: midY)
+      default:
+        return nil
+      }
+    }
+
+    parseTask?.cancel()
+    parseTask = Task {
+      if let amount = await ReceiptTextParser.extractTotal(from: textItems) {
+        await MainActor.run {
+          handleDetectedAmount(amount)
+        }
+      }
+    }
+  }
+
+  private func handleDetectedAmount(_ amount: Double) {
+    // Cancel timeout timer since we detected something
+    timeoutTask?.cancel()
+    showTimeoutHint = false
+
+    let now = Date()
+
+    // Check if this is the same amount as before (debounce for stability)
+    if let stable = stableAmount, abs(stable - amount) < 0.01 {
+      // Same amount, check if it's been stable long enough
+      if now.timeIntervalSince(stableAmountTime) >= stableThreshold {
+        // Amount is stable, transition to confirming if not already
+        if case .scanning = scanState {
+          withAnimation {
+            scanState = .detected(amount)
+          }
+          captureAndFreeze()
+          startConfirmation(for: amount)
+        } else if case .detected = scanState {
+          // Already detected, start confirming
+          startConfirmation(for: amount)
+        }
+      }
+    } else {
+      // New amount detected, update stable tracking
+      stableAmount = amount
+      stableAmountTime = now
+
+      // Show detected state but don't start confirmation yet
+      if case .scanning = scanState {
+        withAnimation {
+          scanState = .detected(amount)
+        }
+        captureAndFreeze()
+      } else if case .detected(let oldAmount) = scanState, abs(oldAmount - amount) >= 0.01 {
+        // Amount changed, reset confirmation and update
+        confirmationTask?.cancel()
+        confirmationProgress = 0
+        isCameraFrozen = false
+        captureAndFreeze()
+        withAnimation {
+          scanState = .detected(amount)
+        }
+      }
+    }
+  }
+
+  private func captureAndFreeze() {
+    guard let scanner = scannerController else { return }
+
+    Task {
+      do {
+        let photo = try await scanner.capturePhoto()
+        await MainActor.run {
+          capturedImage = photo
+          isCameraFrozen = true
+        }
+      } catch {
+        // Fallback: snapshot from view
+        await MainActor.run {
+          let renderer = UIGraphicsImageRenderer(bounds: scanner.view.bounds)
+          let snapshot = renderer.image { _ in
+            scanner.view.drawHierarchy(in: scanner.view.bounds, afterScreenUpdates: false)
+          }
+          capturedImage = snapshot
+          isCameraFrozen = true
+        }
+      }
+    }
+  }
+
+  private func startConfirmation(for amount: Double) {
+    confirmationTask?.cancel()
+    confirmationProgress = 0
+
+    withAnimation {
+      scanState = .confirming(amount)
+    }
+
+    // Animate the progress bar
+    let steps = 30
+    let stepDuration = confirmationDuration / Double(steps)
+
+    confirmationTask = Task {
+      for i in 1...steps {
+        try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
+        guard !Task.isCancelled else { return }
+        await MainActor.run {
+          withAnimation(.linear(duration: stepDuration)) {
+            confirmationProgress = Double(i) / Double(steps)
+          }
+        }
+      }
+
+      // Auto-confirm after progress completes
+      guard !Task.isCancelled else { return }
+      await MainActor.run {
+        handleUseAmount()
+      }
+    }
+  }
+
+  private func handleUseAmount() {
+    confirmationTask?.cancel()
+
+    var amount: Double = 0
+    switch scanState {
+    case .detected(let a), .confirming(let a):
+      amount = a
+    default:
+      return
+    }
+
+    let formatted = amount.truncatingRemainder(dividingBy: 1) == 0
+      ? String(Int(amount))
+      : String(format: "%.2f", amount)
+
+    confirmedBillAmount = formatted
+    showFullCalculator = true
+
+    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+      sheetDetent = .expanded
+    }
+  }
+
+  private func resetToScanning() {
+    confirmationTask?.cancel()
+    stableAmount = nil
+    stableAmountTime = .distantPast
+    confirmationProgress = 0
+    isCameraFrozen = false
+    capturedImage = nil
+
+    withAnimation {
+      scanState = .scanning
+      showTimeoutHint = false
+    }
+
+    startTimeoutTimer()
+  }
+
+  private func enterManualMode() {
+    confirmationTask?.cancel()
+    confirmedBillAmount = nil
+    showFullCalculator = true
+
+    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+      sheetDetent = .expanded
+    }
+  }
+
+  private func exitFullCalculator() {
+    showFullCalculator = false
+    confirmedBillAmount = nil
+    resetToScanning()
+
+    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+      sheetDetent = .collapsed
+    }
+  }
+
+  // MARK: - Timer Management
+
+  private func startTimeoutTimer() {
+    timeoutTask?.cancel()
+    timeoutTask = Task {
+      try? await Task.sleep(nanoseconds: timeoutDuration)
+      guard !Task.isCancelled else { return }
+      await MainActor.run {
+        if case .scanning = scanState, !showFullCalculator {
+          withAnimation(.easeInOut(duration: 0.3)) {
+            showTimeoutHint = true
+          }
+        }
+      }
+    }
+  }
+
+  private func cancelAllTasks() {
+    parseTask?.cancel()
+    timeoutTask?.cancel()
+    confirmationTask?.cancel()
+  }
+}
+
+// MARK: - Custom Detents
+
+extension PresentationDetent {
+  /// Collapsed detent: shows only the calculationDisplayCard (~220pt)
+  static let collapsed = PresentationDetent.height(220)
+
+  /// Expanded detent: shows full calculator with numpad
+  static let expanded = PresentationDetent.large
 }

@@ -19,6 +19,43 @@ enum EditingField {
   case tip
 }
 
+// MARK: - Scanner Mode
+
+/// Defines how ContentView interacts with the scanner.
+/// When active, calculationDisplayCard shows scanning UI.
+/// When disabled, shows normal calculator.
+enum ScannerMode {
+  case disabled
+  case active(
+    scanState: ScanState,
+    confirmationProgress: Double,
+    showTimeoutHint: Bool,
+    onUseAmount: () -> Void,
+    onNotRight: () -> Void,
+    onManualEntry: () -> Void
+  )
+
+  var isActive: Bool {
+    if case .active = self { return true }
+    return false
+  }
+
+  var scanState: ScanState? {
+    if case .active(let state, _, _, _, _, _) = self { return state }
+    return nil
+  }
+
+  var confirmationProgress: Double {
+    if case .active(_, let progress, _, _, _, _) = self { return progress }
+    return 0
+  }
+
+  var showTimeoutHint: Bool {
+    if case .active(_, _, let hint, _, _, _) = self { return hint }
+    return false
+  }
+}
+
 // MARK: - Falling Emoji View
 struct FallingEmoji: Identifiable {
   let id = UUID()
@@ -62,8 +99,14 @@ struct ContentView: View {
   @Environment(\.colorScheme) private var colorScheme
   @EnvironmentObject var widgetLaunchData: WidgetLaunchData
 
+  // Scanner mode configuration
+  let scannerMode: ScannerMode
+
   // Navigation from camera
   let onDismiss: (() -> Void)?
+
+  // Sheet detent binding (for swipe gestures)
+  @Binding var sheetDetent: PresentationDetent
 
   @State private var billAmountString: String
   @State private var tipPercentage: Double = TipDataManager.shared.lastPresetValue
@@ -100,11 +143,19 @@ struct ContentView: View {
   // Receipt scanner (legacy, for devices without camera-first)
   @State private var showReceiptScanner: Bool = false
 
-  init(initialBillAmount: String? = nil, onDismiss: (() -> Void)? = nil) {
-    // Initialize billAmountString from initialBillAmount in init to ensure it's set
-    // before the view appears (onAppear can be too late for @State initialization)
+  // Internal sheet presentation state
+  @State private var internalSheetPresented: Bool = true
+
+  init(
+    scannerMode: ScannerMode = .disabled,
+    initialBillAmount: String? = nil,
+    onDismiss: (() -> Void)? = nil,
+    sheetDetent: Binding<PresentationDetent>? = nil
+  ) {
+    self.scannerMode = scannerMode
     self._billAmountString = State(initialValue: initialBillAmount ?? "")
     self.onDismiss = onDismiss
+    self._sheetDetent = sheetDetent ?? .constant(.collapsed)
   }
 
   private let moneyEmojis = ["🤑", "💰", "💵", "💸"]
@@ -184,7 +235,151 @@ struct ContentView: View {
     }
   }
 
+  // Computed: whether we're in scanning mode (collapsed sheet over camera)
+  private var isInScanningMode: Bool {
+    scannerMode.isActive && sheetDetent == .collapsed
+  }
+
+  // Computed: whether calculator content should be visible (expanded or no scanner)
+  private var showCalculatorContent: Bool {
+    !scannerMode.isActive || sheetDetent == .expanded
+  }
+
   var body: some View {
+    if scannerMode.isActive {
+      // Sheet mode: presented over camera (presentation modifiers applied by parent)
+      sheetContent
+    } else {
+      // Standalone mode: full screen calculator
+      standaloneContent
+    }
+  }
+
+  // MARK: - Sheet Content (for camera overlay mode)
+
+  private var sheetContent: some View {
+    ZStack {
+      // Semi-transparent background when over camera
+      if isInScanningMode {
+        Color.clear
+      } else {
+        // Background gradient for expanded mode
+        LinearGradient(
+          colors: [
+            selectedTheme.backgroundGradientStart(for: colorScheme),
+            selectedTheme.backgroundGradientEnd(for: colorScheme),
+          ],
+          startPoint: .topLeading,
+          endPoint: .bottomTrailing
+        )
+        .ignoresSafeArea()
+      }
+
+      VStack(spacing: 0) {
+        // Calculation display card (always visible, content changes based on scan state)
+        calculationDisplayCard
+          .padding(.horizontal, 16)
+          .padding(.top, 8)
+
+        // Additional content only in expanded mode
+        if showCalculatorContent {
+          VStack(spacing: 12) {
+            tipControlCard
+              .layoutPriority(1)
+
+            numpadView
+              .frame(maxHeight: .infinity)
+              .layoutPriority(1)
+          }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 16)
+          .padding(.top, 12)
+          .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+      }
+    }
+    .overlay {
+      if showMoneyRain {
+        FallingEmojiView(emojis: fallingEmojis)
+          .ignoresSafeArea()
+      }
+    }
+    .onChange(of: billAmount) { _, _ in saveToSharedData() }
+    .onChange(of: tipPercentage) { oldValue, newValue in
+      saveToSharedData()
+      // Trigger money rain when reaching 100%
+      if newValue >= 100 && oldValue < 100 {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+          triggerMoneyRain()
+        }
+      }
+    }
+    .onChange(of: useCustomTipAmount) { _, isCustom in
+      withAnimation(.tippr) {
+        if isCustom {
+          editingField = .tip
+        } else {
+          editingField = .bill
+        }
+      }
+    }
+    .sheet(item: $editingPreset) { preset in
+      PresetEditorSheet(
+        preset: preset,
+        theme: selectedTheme,
+        onUpdate: { updatedPreset in
+          savePreset(updatedPreset, at: preset.id)
+        },
+        onDismiss: {
+          editingPreset = nil
+        }
+      )
+      .presentationDetents([.height(320)])
+      .presentationDragIndicator(.visible)
+    }
+    .sheet(isPresented: $showThemePicker) {
+      ThemePickerSheet(
+        selectedTheme: $selectedTheme,
+        onDismiss: {
+          showThemePicker = false
+        }
+      )
+      .presentationDetents([.height(360)])
+      .presentationDragIndicator(.visible)
+    }
+    .onChange(of: scenePhase) { _, newPhase in
+      if newPhase == .active {
+        tipPresets = TipDataManager.shared.tipPresets
+        selectedTheme = TipDataManager.shared.colorTheme
+      }
+    }
+    .onChange(of: widgetLaunchData.billAmount) { _, newValue in
+      if let bill = newValue {
+        billAmountString = bill
+        widgetLaunchData.billAmount = nil
+      }
+    }
+    .onChange(of: widgetLaunchData.tipType) { _, newType in
+      guard let tipType = newType else { return }
+      if tipType == "fixed" {
+        useCustomTipAmount = true
+        if let tipValue = widgetLaunchData.tipValue {
+          customTipAmount = tipValue.formattedAsIntOrDecimal
+        }
+      } else {
+        useCustomTipAmount = false
+        if let tipValue = widgetLaunchData.tipValue {
+          tipPercentage = tipValue
+        }
+      }
+      widgetLaunchData.tipType = nil
+      widgetLaunchData.tipValue = nil
+    }
+  }
+
+  // MARK: - Standalone Content (fallback when no camera)
+
+  private var standaloneContent: some View {
     ZStack {
       // Background gradient
       LinearGradient(
@@ -393,8 +588,188 @@ struct ContentView: View {
     }
   }
 
-  // MARK: - Calculation Display (Vertical Receipt Style)
+  // MARK: - Calculation Display (adapts to scanner mode)
   private var calculationDisplayCard: some View {
+    Group {
+      if isInScanningMode {
+        // Scanning mode: show scanner-specific content in the card
+        scannerDisplayCard
+      } else {
+        // Normal calculator mode
+        normalCalculatorCard
+      }
+    }
+  }
+
+  // MARK: - Scanner Display Card (for collapsed sheet over camera)
+
+  private var scannerDisplayCard: some View {
+    VStack(spacing: 12) {
+      switch scannerMode.scanState {
+      case .scanning:
+        // Scanning state: show instructions
+        scanningStateContent
+
+      case .detected(let amount):
+        // Detected state: show amount with "Use this amount" button
+        detectedStateContent(amount: amount, isConfirming: false)
+
+      case .confirming(let amount):
+        // Confirming state: show progress bar
+        detectedStateContent(amount: amount, isConfirming: true)
+
+      case .none:
+        // Fallback (shouldn't happen)
+        scanningStateContent
+      }
+    }
+    .padding(20)
+    .background {
+      RoundedRectangle(cornerRadius: 20, style: .continuous)
+        .fill(.ultraThinMaterial)
+        .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
+    }
+    .onAppear {
+      startCursorBlink()
+    }
+  }
+
+  private var scanningStateContent: some View {
+    VStack(spacing: 12) {
+      // Scanning hint
+      HStack(spacing: 8) {
+        Image(systemName: "viewfinder")
+          .font(.system(size: 20))
+          .foregroundStyle(selectedTheme.accentColor)
+        Text("Point camera at your receipt")
+          .font(.system(size: 17, weight: .medium, design: .rounded))
+          .foregroundStyle(.secondary)
+      }
+      .padding(.vertical, 8)
+
+      // Timeout hint
+      if scannerMode.showTimeoutHint {
+        Text("Having trouble? Try moving closer or tap Enter manually")
+          .font(.system(size: 14, weight: .regular, design: .rounded))
+          .foregroundStyle(.secondary)
+          .multilineTextAlignment(.center)
+          .transition(.opacity.combined(with: .scale(scale: 0.95)))
+      }
+
+      // Manual entry button
+      if case .active(_, _, _, _, _, let onManualEntry) = scannerMode {
+        Button {
+          onManualEntry()
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: "keyboard")
+              .font(.system(size: 14))
+            Text("Enter manually")
+              .font(.system(size: 15, weight: .medium, design: .rounded))
+          }
+          .foregroundStyle(.secondary)
+          .padding(.top, 4)
+        }
+        .buttonStyle(.plain)
+      }
+    }
+  }
+
+  private func detectedStateContent(amount: Double, isConfirming: Bool) -> some View {
+    VStack(spacing: 12) {
+      // Bill amount with confirmation indicator
+      HStack {
+        Text("Bill")
+          .font(.system(size: 16, weight: .medium, design: .rounded))
+          .foregroundStyle(.secondary)
+        Spacer()
+        HStack(spacing: 8) {
+          if isConfirming {
+            Image(systemName: "checkmark.circle.fill")
+              .font(.system(size: 20))
+              .foregroundStyle(.green)
+          }
+          Text(amount.asCurrencyCompact)
+            .font(.system(size: 28, weight: .bold, design: .rounded))
+            .foregroundStyle(isConfirming ? .green : .primary)
+        }
+      }
+
+      // Confirmation progress bar (only during confirming state)
+      if isConfirming {
+        VStack(spacing: 4) {
+          GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+              RoundedRectangle(cornerRadius: 2)
+                .fill(Color.gray.opacity(0.3))
+                .frame(height: 4)
+
+              RoundedRectangle(cornerRadius: 2)
+                .fill(selectedTheme.accentColor)
+                .frame(width: geometry.size.width * scannerMode.confirmationProgress, height: 4)
+            }
+          }
+          .frame(height: 4)
+
+          Text("Confirming...")
+            .font(.system(size: 12, weight: .medium, design: .rounded))
+            .foregroundStyle(.secondary)
+        }
+        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+      }
+
+      Divider()
+
+      // Use This Amount button
+      if case .active(_, _, _, let onUseAmount, _, _) = scannerMode {
+        Button {
+          onUseAmount()
+        } label: {
+          Text("Use This Amount")
+            .font(.system(size: 17, weight: .semibold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(selectedTheme.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+      }
+
+      // Not right? and Enter manually buttons
+      HStack {
+        if case .active(_, _, _, _, let onNotRight, _) = scannerMode {
+          Button {
+            onNotRight()
+          } label: {
+            Text("Not right?")
+              .font(.system(size: 14, weight: .medium, design: .rounded))
+              .foregroundStyle(selectedTheme.accentColor)
+          }
+          .buttonStyle(.plain)
+        }
+
+        Spacer()
+
+        if case .active(_, _, _, _, _, let onManualEntry) = scannerMode {
+          Button {
+            onManualEntry()
+          } label: {
+            HStack(spacing: 6) {
+              Image(systemName: "keyboard")
+                .font(.system(size: 14))
+              Text("Enter manually")
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+            }
+            .foregroundStyle(.secondary)
+          }
+          .buttonStyle(.plain)
+        }
+      }
+      .padding(.top, 4)
+    }
+  }
+
+  // MARK: - Normal Calculator Card (Vertical Receipt Style)
+  private var normalCalculatorCard: some View {
     GeometryReader { geo in
       let height = geo.size.height
       // Use larger base height when showing per-person line to fit all content
@@ -407,6 +782,36 @@ struct ContentView: View {
       let verticalPadding = 6 * scale
 
       VStack(spacing: 0) {
+        // Header with dismiss button (only when in sheet mode over camera)
+        if scannerMode.isActive, let dismiss = onDismiss {
+          HStack {
+            Text("tippr.")
+              .font(.system(size: 24 * scale, weight: .bold, design: .rounded))
+              .foregroundStyle(selectedTheme.primaryTextColor(for: colorScheme))
+            Spacer()
+            Button {
+              dismiss()
+            } label: {
+              Label("Back to Scan", systemImage: "camera.viewfinder")
+                .labelStyle(.iconOnly)
+                .foregroundStyle(selectedTheme.accentColor)
+                .frame(width: 36, height: 36)
+            }
+            .buttonStyle(.borderless)
+
+            Button {
+              showThemePicker = true
+            } label: {
+              Label("Theme", systemImage: "paintpalette.fill")
+                .labelStyle(.iconOnly)
+                .foregroundStyle(selectedTheme.accentColor)
+                .frame(width: 36, height: 36)
+            }
+            .buttonStyle(.borderless)
+          }
+          .padding(.bottom, 8)
+        }
+
         Spacer(minLength: 4)
 
         // Bill row
@@ -1151,18 +1556,18 @@ extension Double {
 }
 
 #Preview("Default (Dark)") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
 }
 
 #Preview("Default (Light)") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .preferredColorScheme(.light)
 }
 
 #Preview("Mint Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .green
@@ -1170,7 +1575,7 @@ extension Double {
 }
 
 #Preview("Ocean Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .blue
@@ -1178,7 +1583,7 @@ extension Double {
 }
 
 #Preview("Lavender Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .purple
@@ -1186,7 +1591,7 @@ extension Double {
 }
 
 #Preview("Sunset Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .orange
@@ -1194,7 +1599,7 @@ extension Double {
 }
 
 #Preview("Rose Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .pink
@@ -1202,7 +1607,7 @@ extension Double {
 }
 
 #Preview("Teal Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .teal
@@ -1210,7 +1615,7 @@ extension Double {
 }
 
 #Preview("Blush Theme") {
-  ContentView()
+  ContentView(scannerMode: .disabled)
     .environmentObject(WidgetLaunchData())
     .onAppear {
       TipDataManager.shared.colorTheme = .blush
