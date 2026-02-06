@@ -5,6 +5,7 @@
 //  Created by Nisarg Kolhe on 2026-01-05.
 //
 
+import AVFoundation
 import SwiftUI
 import VisionKit
 
@@ -92,6 +93,9 @@ struct TipWidgetApp: App {
 struct CameraSheetRootView: View {
   @EnvironmentObject var widgetLaunchData: WidgetLaunchData
 
+  /// Camera permission status
+  @State private var cameraPermission: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
+
   /// The current scan state shared between camera and sheet
   @State private var scanState: ScanState = .scanning
 
@@ -133,14 +137,25 @@ struct CameraSheetRootView: View {
   private let timeoutDuration: UInt64 = 10_000_000_000 // 10 seconds
   private let stableThreshold: TimeInterval = 0.5
 
+  /// Whether camera permission is granted
+  private var hasCameraPermission: Bool {
+    cameraPermission == .authorized
+  }
+
   var body: some View {
     ZStack {
-      // Background: Camera or captured image
-      cameraLayer
-        .ignoresSafeArea()
+      // Background: Camera or captured image (only if permission granted)
+      if hasCameraPermission {
+        cameraLayer
+          .ignoresSafeArea()
+      } else {
+        // Show gradient background when no camera permission
+        Color(UIColor.systemBackground)
+          .ignoresSafeArea()
+      }
 
-      // Scanning indicator (only during scanning state)
-      if case .scanning = scanState, !showFullCalculator {
+      // Scanning indicator (only during scanning state with permission)
+      if hasCameraPermission, case .scanning = scanState, !showFullCalculator {
         scanningIndicator
       }
     }
@@ -153,8 +168,7 @@ struct CameraSheetRootView: View {
         .interactiveDismissDisabled()
     }
     .onAppear {
-      startTimeoutTimer()
-      startScannerAnimation()
+      checkCameraPermission()
     }
     .onDisappear {
       cancelAllTasks()
@@ -178,6 +192,53 @@ struct CameraSheetRootView: View {
     }
   }
 
+  // MARK: - Camera Permission
+
+  private func checkCameraPermission() {
+    cameraPermission = AVCaptureDevice.authorizationStatus(for: .video)
+
+    switch cameraPermission {
+    case .authorized:
+      // Permission granted, start scanning
+      startTimeoutTimer()
+      startScannerAnimation()
+    case .notDetermined:
+      // Will show permission request card
+      sheetDetent = .expanded
+    case .denied, .restricted:
+      // Permission denied, show expanded calculator
+      showFullCalculator = true
+      sheetDetent = .expanded
+    @unknown default:
+      sheetDetent = .expanded
+    }
+  }
+
+  private func requestCameraPermission() {
+    AVCaptureDevice.requestAccess(for: .video) { granted in
+      DispatchQueue.main.async {
+        cameraPermission = AVCaptureDevice.authorizationStatus(for: .video)
+        if granted {
+          // Permission granted, collapse to scanning mode
+          showFullCalculator = false
+          sheetDetent = .collapsed
+          startTimeoutTimer()
+          startScannerAnimation()
+        } else {
+          // Permission denied, stay in expanded calculator
+          showFullCalculator = true
+          sheetDetent = .expanded
+        }
+      }
+    }
+  }
+
+  private func openAppSettings() {
+    if let settingsUrl = URL(string: UIApplication.openSettingsURLString) {
+      UIApplication.shared.open(settingsUrl)
+    }
+  }
+
   // MARK: - Sheet Content View
 
   @ViewBuilder
@@ -186,22 +247,56 @@ struct CameraSheetRootView: View {
     let isExpandedManualEntry = !showFullCalculator && sheetDetent == .expanded
 
     ContentView(
-      scannerMode: showFullCalculator ? .disabled : .active(
+      scannerMode: computedScannerMode,
+      isSheetOverCamera: hasCameraPermission,  // Only use camera layout when permission granted
+      initialBillAmount: confirmedBillAmount,
+      onDismiss: (showFullCalculator || isExpandedManualEntry) ? { collapseToScanning() } : nil,
+      sheetDetent: $sheetDetent
+    )
+    // Force view recreation only when confirmed bill amount changes from scanner
+    .id(showFullCalculator ? (confirmedBillAmount ?? "calculator") : (hasCameraPermission ? "scanning" : "permission"))
+    .environmentObject(widgetLaunchData)
+  }
+
+  /// Determines the scanner mode based on permission and state
+  private var computedScannerMode: ScannerMode {
+    // If in full calculator mode, always disabled
+    if showFullCalculator {
+      return .disabled
+    }
+
+    // Check camera permission
+    switch cameraPermission {
+    case .authorized:
+      // Permission granted, show active scanner
+      return .active(
         scanState: scanState,
         confirmationProgress: confirmationProgress,
         showTimeoutHint: showTimeoutHint,
         onUseAmount: { handleUseAmount() },
         onNotRight: { resetToScanning() },
         onManualEntry: { enterManualMode() }
-      ),
-      isSheetOverCamera: true,  // Always use vertical sheet layout
-      initialBillAmount: confirmedBillAmount,
-      onDismiss: (showFullCalculator || isExpandedManualEntry) ? { collapseToScanning() } : nil,
-      sheetDetent: $sheetDetent
-    )
-    // Force view recreation only when confirmed bill amount changes from scanner
-    .id(showFullCalculator ? (confirmedBillAmount ?? "calculator") : "scanning")
-    .environmentObject(widgetLaunchData)
+      )
+    case .notDetermined:
+      // Permission not yet requested, show permission request
+      return .needsPermission(
+        onRequestPermission: { requestCameraPermission() },
+        onManualEntry: { enterManualModeWithoutPermission() }
+      )
+    case .denied, .restricted:
+      // Permission denied, show permission request with settings option
+      return .needsPermission(
+        onRequestPermission: { openAppSettings() },
+        onManualEntry: { enterManualModeWithoutPermission() }
+      )
+    @unknown default:
+      return .disabled
+    }
+  }
+
+  private func enterManualModeWithoutPermission() {
+    showFullCalculator = true
+    sheetDetent = .expanded
   }
 
   // MARK: - Camera Layer
