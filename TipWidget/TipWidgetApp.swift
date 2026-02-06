@@ -21,12 +21,19 @@ class WidgetLaunchData: ObservableObject {
   }
 }
 
+/// Represents the calculator presentation state with the bill amount.
+/// Using an Identifiable struct ensures SwiftUI's fullScreenCover(item:) receives
+/// the current value at presentation time, not a stale captured value.
+private struct CalculatorPresentation: Identifiable {
+  let id = UUID()
+  let billAmount: String?
+}
+
 @main
 struct TipWidgetApp: App {
   @StateObject private var widgetLaunchData = WidgetLaunchData()
   @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
-  @State private var showCalculator = false
-  @State private var scannedBillAmount: String? = nil
+  @State private var calculatorPresentation: CalculatorPresentation? = nil
 
   var body: some Scene {
     WindowGroup {
@@ -41,7 +48,7 @@ struct TipWidgetApp: App {
         .onChange(of: widgetLaunchData.billAmount) { _, newValue in
           // When widget URL provides a bill amount, show the calculator
           if newValue != nil {
-            showCalculator = true
+            calculatorPresentation = CalculatorPresentation(billAmount: nil)
           }
         }
     }
@@ -55,20 +62,21 @@ struct TipWidgetApp: App {
         tipPresets: TipDataManager.shared.tipPresets,
         theme: TipDataManager.shared.colorTheme,
         onAmountSelected: { amount in
-          scannedBillAmount = amount
-          showCalculator = true
+          // Create presentation with the scanned amount - fullScreenCover(item:)
+          // ensures this value is passed at presentation time, not captured earlier
+          calculatorPresentation = CalculatorPresentation(billAmount: amount)
         },
         onManualEntry: {
-          scannedBillAmount = nil
-          showCalculator = true
+          calculatorPresentation = CalculatorPresentation(billAmount: nil)
         }
       )
-      .fullScreenCover(isPresented: $showCalculator) {
+      .fullScreenCover(item: $calculatorPresentation) { presentation in
+        // The presentation item is passed directly at presentation time,
+        // ensuring the bill amount is current (fixes auto-navigation bug)
         ContentView(
-          initialBillAmount: scannedBillAmount,
+          initialBillAmount: presentation.billAmount,
           onDismiss: {
-            showCalculator = false
-            scannedBillAmount = nil
+            calculatorPresentation = nil
           }
         )
         .environmentObject(widgetLaunchData)
