@@ -7,8 +7,16 @@
 
 import SwiftUI
 
+/// Tracks which field the numpad is currently editing
+private enum InputMode: Equatable {
+  case none           // No field selected, numpad hidden
+  case billAmount     // Editing the bill amount
+  case customTip      // Editing a custom tip amount
+}
+
 /// Displays the captured receipt image with a draggable bottom sheet for tip controls.
-/// The sheet can be swiped up to expand, causing the receipt image to shrink and fade.
+/// The sheet can be swiped up to expand, revealing a numpad for direct input.
+/// Collapsed state shows tip controls; expanded state adds the numpad.
 struct TipOverlayView: View {
   /// The captured receipt image to display above the sheet
   let capturedImage: UIImage?
@@ -30,11 +38,10 @@ struct TipOverlayView: View {
 
   // MARK: - Sheet State
 
-  /// Sheet height detents
+  /// Sheet height detents (simplified: collapsed shows controls, expanded adds numpad)
   private enum SheetDetent: CGFloat {
-    case collapsed = 360    // Minimum height showing basic controls
-    case medium = 500       // Mid-point
-    case expanded = 680     // Full controls visible
+    case collapsed = 400    // Controls only, no numpad
+    case expanded = 700     // Full height with numpad visible
   }
 
   /// Current sheet height
@@ -57,11 +64,14 @@ struct TipOverlayView: View {
   /// Number of people for split (1 = no split, 2-10 for splitting)
   @State private var numberOfPeople: Int = 1
 
-  /// Whether user is currently editing the bill amount
-  @State private var isEditingBillAmount: Bool = false
+  /// Current input mode (which field numpad edits)
+  @State private var inputMode: InputMode = .none
 
-  /// Focus state for bill amount text field
-  @FocusState private var isBillFieldFocused: Bool
+  /// Custom tip amount string (for fixed dollar tip entry)
+  @State private var customTipString: String = ""
+
+  /// Whether using custom tip amount vs percentage
+  @State private var useCustomTip: Bool = false
 
   // MARK: - Computed Properties
 
@@ -70,9 +80,12 @@ struct TipOverlayView: View {
     Double(billAmountString) ?? 0
   }
 
-  /// Tip amount calculated from bill and percentage
+  /// Tip amount calculated from bill and percentage (or custom amount)
   private var tipAmount: Double {
-    billValue * (tipPercentage / 100.0)
+    if useCustomTip {
+      return Double(customTipString) ?? 0
+    }
+    return billValue * (tipPercentage / 100.0)
   }
 
   /// Total amount (bill + tip)
@@ -114,6 +127,27 @@ struct TipOverlayView: View {
     1.0 - expansionProgress  // Fade from 1.0 to 0.0
   }
 
+  /// Numpad opacity - fades in as sheet expands past 50%
+  private var numpadOpacity: CGFloat {
+    let threshold: CGFloat = 0.3
+    guard expansionProgress > threshold else { return 0 }
+    return (expansionProgress - threshold) / (1 - threshold)
+  }
+
+  /// Whether sheet is in expanded state (showing numpad)
+  private var isExpanded: Bool {
+    sheetHeight >= SheetDetent.expanded.rawValue - 50
+  }
+
+  /// The string currently being edited by numpad
+  private var currentEditingString: String {
+    switch inputMode {
+    case .none: return ""
+    case .billAmount: return billAmountString
+    case .customTip: return customTipString
+    }
+  }
+
   // MARK: - Body
 
   var body: some View {
@@ -146,14 +180,10 @@ struct TipOverlayView: View {
       .onAppear {
         safeAreaBottom = geometry.safeAreaInsets.bottom
         billAmountString = billAmount
+        startCursorBlink()
       }
     }
     .ignoresSafeArea(.container, edges: .bottom)
-    .onTapGesture {
-      // Dismiss keyboard when tapping outside
-      isBillFieldFocused = false
-      isEditingBillAmount = false
-    }
   }
 
   // MARK: - Image View
@@ -193,44 +223,51 @@ struct TipOverlayView: View {
       // Drag handle
       dragHandle
 
-      // Content
-      ScrollView {
-        VStack(spacing: 16) {
-          // Bill amount display (tappable to edit)
-          billAmountRow
+      // Content - tip controls always visible
+      VStack(spacing: 12) {
+        // Bill amount display (tappable to edit)
+        billAmountRow
 
-          // Tip row
-          tipRow
+        // Tip row
+        tipRow
 
-          // Divider
-          Rectangle()
-            .fill(Color.white.opacity(0.3))
-            .frame(height: 1)
+        // Divider
+        Rectangle()
+          .fill(Color.white.opacity(0.3))
+          .frame(height: 1)
 
-          // Total row
-          totalRow
+        // Total row
+        totalRow
 
-          // Per person row (only when splitting)
-          if numberOfPeople > 1 {
-            perPersonRow
-          }
-
-          // Tip presets (3 buttons)
-          presetButtons
-
-          // Tip slider
-          tipSlider
-
-          // Split stepper
-          splitStepper
-
-          // Action buttons
-          actionButtons
+        // Per person row (only when splitting)
+        if numberOfPeople > 1 {
+          perPersonRow
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 20)
+
+        // Tip presets (3 buttons)
+        presetButtons
+
+        // Tip slider
+        tipSlider
+
+        // Split stepper
+        splitStepper
+
+        // Action button (just redo scan, calculator button removed)
+        redoScanButton
       }
-      .scrollDisabled(effectiveSheetHeight < SheetDetent.medium.rawValue)
+      .padding(.horizontal, 20)
+
+      // Numpad - only visible when expanded
+      if numpadOpacity > 0 {
+        numpadView
+          .opacity(numpadOpacity)
+          .padding(.horizontal, 20)
+          .padding(.top, 12)
+          .transition(.opacity.combined(with: .move(edge: .bottom)))
+      }
+
+      Spacer(minLength: 0)
     }
     .background {
       RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -261,31 +298,26 @@ struct TipOverlayView: View {
       .onEnded { value in
         let velocity = value.predictedEndTranslation.height - value.translation.height
         let newHeight = sheetHeight - value.translation.height
+        let midPoint = (SheetDetent.collapsed.rawValue + SheetDetent.expanded.rawValue) / 2
 
         withAnimation(.interactiveSpring(response: 0.35, dampingFraction: 0.75)) {
-          // Determine target detent based on velocity and position
+          // Simplified two-detent logic
           if velocity < -100 {
-            // Fast swipe up - go to next detent
-            if sheetHeight <= SheetDetent.collapsed.rawValue {
-              sheetHeight = SheetDetent.medium.rawValue
-            } else {
-              sheetHeight = SheetDetent.expanded.rawValue
-            }
+            // Fast swipe up - expand
+            sheetHeight = SheetDetent.expanded.rawValue
+            // Keep input mode if already editing, otherwise stay none
           } else if velocity > 100 {
-            // Fast swipe down - go to previous detent
-            if sheetHeight >= SheetDetent.expanded.rawValue {
-              sheetHeight = SheetDetent.medium.rawValue
-            } else {
-              sheetHeight = SheetDetent.collapsed.rawValue
-            }
+            // Fast swipe down - collapse and exit edit mode
+            sheetHeight = SheetDetent.collapsed.rawValue
+            inputMode = .none
           } else {
             // Snap to nearest detent
-            let detents: [CGFloat] = [
-              SheetDetent.collapsed.rawValue,
-              SheetDetent.medium.rawValue,
-              SheetDetent.expanded.rawValue
-            ]
-            sheetHeight = detents.min(by: { abs($0 - newHeight) < abs($1 - newHeight) }) ?? SheetDetent.collapsed.rawValue
+            if newHeight > midPoint {
+              sheetHeight = SheetDetent.expanded.rawValue
+            } else {
+              sheetHeight = SheetDetent.collapsed.rawValue
+              inputMode = .none
+            }
           }
         }
       }
@@ -294,64 +326,113 @@ struct TipOverlayView: View {
   // MARK: - Bill Amount Row
 
   private var billAmountRow: some View {
-    HStack {
+    let isEditing = inputMode == .billAmount
+
+    return HStack {
       Text("Bill")
         .font(.system(size: 16, weight: .medium, design: .rounded))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(isEditing ? theme.accentColor : .secondary)
       Spacer()
 
-      if isEditingBillAmount {
-        HStack(spacing: 2) {
-          Text("$")
-            .font(.system(size: 28, weight: .bold, design: .rounded))
-            .foregroundStyle(.primary)
-          TextField("0", text: $billAmountString)
-            .font(.system(size: 28, weight: .bold, design: .rounded))
-            .foregroundStyle(.primary)
-            .keyboardType(.decimalPad)
-            .multilineTextAlignment(.trailing)
-            .focused($isBillFieldFocused)
-            .frame(minWidth: 60)
-        }
-      } else {
+      HStack(spacing: 2) {
         Text(billValue.asCurrencyCompact)
           .font(.system(size: 28, weight: .bold, design: .rounded))
-          .foregroundStyle(.primary)
+          .foregroundStyle(Color.primary.opacity(isEditing ? 1.0 : 0.8))
           .contentTransition(.numericText())
+
+        // Blinking cursor when editing
+        if isEditing {
+          Rectangle()
+            .fill(theme.accentColor)
+            .frame(width: 2, height: 24)
+            .opacity(cursorOpacity)
+        }
       }
+    }
+    .padding(.vertical, 8)
+    .padding(.horizontal, 12)
+    .background {
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .fill(isEditing ? theme.accentColor.opacity(0.15) : Color.clear)
     }
     .contentShape(Rectangle())
     .onTapGesture {
       withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-        isEditingBillAmount = true
-        isBillFieldFocused = true
-        // Expand sheet when editing
+        inputMode = .billAmount
+        // Auto-expand to reveal numpad
         sheetHeight = SheetDetent.expanded.rawValue
       }
     }
   }
 
+  /// Cursor blink state
+  @State private var cursorOpacity: Double = 1.0
+
   // MARK: - Tip Row
 
   private var tipRow: some View {
-    HStack {
+    let isEditing = inputMode == .customTip
+
+    return HStack {
       Text("+Tip")
         .font(.system(size: 16, weight: .medium, design: .rounded))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(isEditing ? theme.accentColor : .secondary)
       Spacer()
-      Text(tipAmount.asCurrencyCompact)
-        .font(.system(size: 24, weight: .bold, design: .rounded))
-        .foregroundStyle(theme.accentColor)
-        .contentTransition(.numericText())
-      Text("\(Int(tipPercentage))%")
-        .font(.system(size: 14, weight: .semibold, design: .rounded))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background {
-          Capsule()
-            .fill(Color.white.opacity(0.2))
+
+      HStack(spacing: 4) {
+        Text(tipAmount.asCurrencyCompact)
+          .font(.system(size: 24, weight: .bold, design: .rounded))
+          .foregroundStyle(theme.accentColor)
+          .contentTransition(.numericText())
+
+        // Blinking cursor when editing custom tip
+        if isEditing {
+          Rectangle()
+            .fill(theme.accentColor)
+            .frame(width: 2, height: 20)
+            .opacity(cursorOpacity)
         }
+
+        // Show percentage badge when using percentage mode
+        if !useCustomTip {
+          Text("\(Int(tipPercentage))%")
+            .font(.system(size: 14, weight: .semibold, design: .rounded))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background {
+              Capsule()
+                .fill(Color.white.opacity(0.2))
+            }
+        } else {
+          // Show "custom" badge when using custom tip
+          Text("custom")
+            .font(.system(size: 12, weight: .medium, design: .rounded))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background {
+              Capsule()
+                .fill(Color.white.opacity(0.2))
+            }
+        }
+      }
+    }
+    .padding(.vertical, 6)
+    .padding(.horizontal, 12)
+    .background {
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .fill(isEditing ? theme.accentColor.opacity(0.15) : Color.clear)
+    }
+    .contentShape(Rectangle())
+    .onTapGesture {
+      withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+        // Switch to custom tip mode and start editing
+        useCustomTip = true
+        inputMode = .customTip
+        // Auto-expand to reveal numpad
+        sheetHeight = SheetDetent.expanded.rawValue
+      }
     }
   }
 
@@ -432,13 +513,24 @@ struct TipOverlayView: View {
     HStack(spacing: 12) {
       Slider(value: $tipPercentage, in: 0...30, step: 1)
         .tint(theme.accentColor)
+        .onChange(of: tipPercentage) { _, _ in
+          // Switch to percentage mode when slider is used
+          if useCustomTip {
+            useCustomTip = false
+          }
+          // Exit custom tip edit mode if active
+          if inputMode == .customTip {
+            inputMode = .none
+          }
+        }
 
       Text("\(Int(tipPercentage))%")
         .font(.system(size: 18, weight: .bold, design: .rounded))
-        .foregroundStyle(theme.accentColor)
+        .foregroundStyle(useCustomTip ? .secondary : theme.accentColor)
         .frame(width: 50, alignment: .trailing)
         .contentTransition(.numericText())
     }
+    .opacity(useCustomTip ? 0.5 : 1.0)
   }
 
   // MARK: - Split Stepper
@@ -513,65 +605,267 @@ struct TipOverlayView: View {
     }
   }
 
-  // MARK: - Action Buttons
+  // MARK: - Redo Scan Button
 
-  private var actionButtons: some View {
-    HStack(spacing: 12) {
-      // Redo scan button
-      Button {
-        onRedoScan()
-      } label: {
-        HStack(spacing: 6) {
-          Image(systemName: "arrow.counterclockwise")
-            .font(.system(size: 14, weight: .medium))
-          Text("Redo scan")
-            .font(.system(size: 15, weight: .medium, design: .rounded))
+  private var redoScanButton: some View {
+    Button {
+      onRedoScan()
+    } label: {
+      HStack(spacing: 6) {
+        Image(systemName: "arrow.counterclockwise")
+          .font(.system(size: 14, weight: .medium))
+        Text("Redo scan")
+          .font(.system(size: 15, weight: .medium, design: .rounded))
+      }
+      .foregroundStyle(theme.accentColor)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 12)
+      .background {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+          .stroke(theme.accentColor, lineWidth: 2)
+      }
+    }
+    .buttonStyle(.plain)
+  }
+
+  // MARK: - Numpad View
+
+  private var numpadView: some View {
+    VStack(spacing: 8) {
+      // Done button to collapse sheet
+      HStack {
+        Spacer()
+        Button {
+          withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            inputMode = .none
+            sheetHeight = SheetDetent.collapsed.rawValue
+          }
+        } label: {
+          Text("Done")
+            .font(.system(size: 16, weight: .semibold, design: .rounded))
+            .foregroundStyle(theme.accentColor)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background {
+              Capsule()
+                .fill(theme.accentColor.opacity(0.15))
+            }
         }
-        .foregroundStyle(theme.accentColor)
+        .buttonStyle(.plain)
+      }
+      .padding(.bottom, 4)
+
+      // Numpad grid
+      VStack(spacing: 8) {
+        HStack(spacing: 8) {
+          numpadButton("1")
+          numpadButton("2")
+          numpadButton("3")
+        }
+        HStack(spacing: 8) {
+          numpadButton("4")
+          numpadButton("5")
+          numpadButton("6")
+        }
+        HStack(spacing: 8) {
+          numpadButton("7")
+          numpadButton("8")
+          numpadButton("9")
+        }
+        HStack(spacing: 8) {
+          decimalButton
+          numpadButton("0")
+          backspaceButton
+        }
+      }
+    }
+    .padding(.bottom, 20)
+  }
+
+  // MARK: - Numpad Button
+
+  private func numpadButton(_ digit: String) -> some View {
+    Button {
+      appendDigit(digit)
+    } label: {
+      Text(digit)
+        .font(.system(size: 28, weight: .semibold, design: .rounded))
+        .foregroundStyle(.primary)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
+        .frame(height: 54)
         .background {
           RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .stroke(theme.accentColor, lineWidth: 2)
+            .fill(Color.white.opacity(0.15))
         }
-      }
-      .buttonStyle(.plain)
+    }
+    .buttonStyle(.plain)
+  }
 
-      // Use calculator button
-      Button {
-        onDismiss()
-      } label: {
-        HStack(spacing: 6) {
-          Image(systemName: "keyboard")
-            .font(.system(size: 14, weight: .medium))
-          Text("Calculator")
-            .font(.system(size: 15, weight: .medium, design: .rounded))
-        }
-        .foregroundStyle(.white)
+  private var decimalButton: some View {
+    Button {
+      appendDecimal()
+    } label: {
+      Text(".")
+        .font(.system(size: 28, weight: .bold, design: .rounded))
+        .foregroundStyle(.primary)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(theme.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(height: 54)
+        .background {
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.white.opacity(0.15))
+        }
+    }
+    .buttonStyle(.plain)
+  }
+
+  private var backspaceButton: some View {
+    Button {
+      deleteLastDigit()
+    } label: {
+      Image(systemName: "delete.left.fill")
+        .font(.system(size: 22, weight: .medium))
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity)
+        .frame(height: 54)
+        .background {
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.orange.opacity(0.3))
+        }
+    }
+    .buttonStyle(.plain)
+    .simultaneousGesture(
+      LongPressGesture(minimumDuration: 0.5)
+        .onEnded { _ in
+          clearCurrentField()
+        }
+    )
+  }
+
+  // MARK: - Numpad Actions
+
+  private func appendDigit(_ digit: String) {
+    withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+      switch inputMode {
+      case .none:
+        // If no mode selected, default to bill amount
+        inputMode = .billAmount
+        billAmountString = digit
+      case .billAmount:
+        if billAmountString.count < 10 {
+          // Check decimal places limit
+          if let decimalIndex = billAmountString.firstIndex(of: ".") {
+            let afterDecimal = billAmountString[billAmountString.index(after: decimalIndex)...]
+            if afterDecimal.count < 2 {
+              billAmountString.append(digit)
+            }
+          } else {
+            billAmountString.append(digit)
+          }
+        }
+      case .customTip:
+        if customTipString.count < 8 {
+          // Check decimal places limit
+          if let decimalIndex = customTipString.firstIndex(of: ".") {
+            let afterDecimal = customTipString[customTipString.index(after: decimalIndex)...]
+            if afterDecimal.count < 2 {
+              customTipString.append(digit)
+            }
+          } else {
+            customTipString.append(digit)
+          }
+        }
       }
-      .buttonStyle(.plain)
+    }
+  }
+
+  private func appendDecimal() {
+    withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+      switch inputMode {
+      case .none:
+        inputMode = .billAmount
+        billAmountString = "0."
+      case .billAmount:
+        if !billAmountString.contains(".") {
+          if billAmountString.isEmpty {
+            billAmountString = "0."
+          } else {
+            billAmountString.append(".")
+          }
+        }
+      case .customTip:
+        if !customTipString.contains(".") {
+          if customTipString.isEmpty {
+            customTipString = "0."
+          } else {
+            customTipString.append(".")
+          }
+        }
+      }
+    }
+  }
+
+  private func deleteLastDigit() {
+    withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+      switch inputMode {
+      case .none:
+        break
+      case .billAmount:
+        if !billAmountString.isEmpty {
+          billAmountString.removeLast()
+        }
+      case .customTip:
+        if !customTipString.isEmpty {
+          customTipString.removeLast()
+        }
+      }
+    }
+  }
+
+  private func clearCurrentField() {
+    withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+      switch inputMode {
+      case .none:
+        break
+      case .billAmount:
+        billAmountString = ""
+      case .customTip:
+        customTipString = ""
+      }
     }
   }
 
   // MARK: - Preset Helpers
 
   private func isPresetSelected(_ preset: ConfigurableTipPreset) -> Bool {
+    // If using custom tip, no preset is selected
+    if useCustomTip { return false }
     guard preset.type == .percentage else { return false }
     return Int(preset.value) == Int(tipPercentage)
   }
 
   private func selectPreset(_ preset: ConfigurableTipPreset) {
+    // Exit edit mode when selecting a preset
+    if inputMode == .customTip {
+      inputMode = .none
+    }
+
     switch preset.type {
     case .percentage:
+      useCustomTip = false
       tipPercentage = min(preset.value, 30)  // Clamp to slider max
     case .fixed:
-      // For fixed presets, calculate equivalent percentage
-      if billValue > 0 {
-        let equivalentPercentage = (preset.value / billValue) * 100
-        tipPercentage = min(equivalentPercentage, 30)
+      // For fixed presets, switch to custom tip mode
+      useCustomTip = true
+      customTipString = preset.value.formattedAsIntOrDecimal
+    }
+  }
+
+  // MARK: - Cursor Blink Timer
+
+  private func startCursorBlink() {
+    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+      withAnimation(.easeInOut(duration: 0.1)) {
+        cursorOpacity = cursorOpacity == 1.0 ? 0.0 : 1.0
       }
     }
   }
