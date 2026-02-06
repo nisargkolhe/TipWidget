@@ -174,10 +174,13 @@ struct CameraSheetRootView: View {
         onNotRight: { resetToScanning() },
         onManualEntry: { enterManualMode() }
       ),
+      isSheetOverCamera: true,  // Always use vertical sheet layout
       initialBillAmount: confirmedBillAmount,
       onDismiss: showFullCalculator ? { exitFullCalculator() } : nil,
       sheetDetent: $sheetDetent
     )
+    // Force view recreation when bill amount changes from scanner
+    .id(confirmedBillAmount ?? "no-amount")
     .environmentObject(widgetLaunchData)
   }
 
@@ -186,10 +189,14 @@ struct CameraSheetRootView: View {
   @ViewBuilder
   private var cameraLayer: some View {
     if isCameraFrozen, let image = capturedImage {
-      // Show frozen captured image
-      Image(uiImage: image)
-        .resizable()
-        .aspectRatio(contentMode: .fill)
+      // Show frozen captured image behind the sheet
+      GeometryReader { geometry in
+        Image(uiImage: image)
+          .resizable()
+          .aspectRatio(contentMode: .fill)
+          .frame(width: geometry.size.width, height: geometry.size.height)
+          .clipped()
+      }
     } else {
       // Live camera feed
       DataScannerRepresentable(
@@ -393,8 +400,12 @@ struct CameraSheetRootView: View {
       ? String(Int(amount))
       : String(format: "%.2f", amount)
 
+    // Update state synchronously before animation
     confirmedBillAmount = formatted
     showFullCalculator = true
+
+    // Keep camera frozen with captured image visible
+    // isCameraFrozen and capturedImage already set during detection
 
     withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
       sheetDetent = .expanded

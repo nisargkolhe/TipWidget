@@ -102,6 +102,9 @@ struct ContentView: View {
   // Scanner mode configuration
   let scannerMode: ScannerMode
 
+  // Whether this view is presented as a sheet over camera (vs standalone full screen)
+  let isSheetOverCamera: Bool
+
   // Navigation from camera
   let onDismiss: (() -> Void)?
 
@@ -146,13 +149,19 @@ struct ContentView: View {
   // Internal sheet presentation state
   @State private var internalSheetPresented: Bool = true
 
+  // Track initial bill amount for onChange detection
+  private let initialBillAmountValue: String?
+
   init(
     scannerMode: ScannerMode = .disabled,
+    isSheetOverCamera: Bool = false,
     initialBillAmount: String? = nil,
     onDismiss: (() -> Void)? = nil,
     sheetDetent: Binding<PresentationDetent>? = nil
   ) {
     self.scannerMode = scannerMode
+    self.isSheetOverCamera = isSheetOverCamera
+    self.initialBillAmountValue = initialBillAmount
     self._billAmountString = State(initialValue: initialBillAmount ?? "")
     self.onDismiss = onDismiss
     self._sheetDetent = sheetDetent ?? .constant(.collapsed)
@@ -246,11 +255,12 @@ struct ContentView: View {
   }
 
   var body: some View {
-    if scannerMode.isActive {
+    if scannerMode.isActive || isSheetOverCamera {
       // Sheet mode: presented over camera (presentation modifiers applied by parent)
+      // Always use vertical layout in sheet mode
       sheetContent
     } else {
-      // Standalone mode: full screen calculator
+      // Standalone mode: full screen calculator (supports landscape)
       standaloneContent
     }
   }
@@ -782,8 +792,8 @@ struct ContentView: View {
       let verticalPadding = 6 * scale
 
       VStack(spacing: 0) {
-        // Header with dismiss button (only when in sheet mode over camera)
-        if scannerMode.isActive, let dismiss = onDismiss {
+        // Header with dismiss button (when in sheet mode over camera)
+        if isSheetOverCamera, let dismiss = onDismiss {
           HStack {
             Text("tippr.")
               .font(.system(size: 24 * scale, weight: .bold, design: .rounded))
