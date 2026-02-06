@@ -269,11 +269,13 @@ struct ContentView: View {
 
   private var sheetContent: some View {
     ZStack {
-      // Semi-transparent background when over camera
-      if isInScanningMode {
-        Color.clear
+      // Background: semi-transparent when over camera to show captured receipt image
+      if isSheetOverCamera {
+        // Semi-transparent overlay so receipt image shows through
+        Color.black.opacity(isInScanningMode ? 0 : 0.4)
+          .ignoresSafeArea()
       } else {
-        // Background gradient for expanded mode
+        // Full gradient for standalone mode
         LinearGradient(
           colors: [
             selectedTheme.backgroundGradientStart(for: colorScheme),
@@ -639,8 +641,26 @@ struct ContentView: View {
         .fill(.ultraThinMaterial)
         .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
     }
+    // Force re-render when scan state or progress changes
+    .id(scannerStateIdentifier)
+    .animation(.easeInOut(duration: 0.2), value: scannerMode.scanState)
     .onAppear {
       startCursorBlink()
+    }
+  }
+
+  /// Unique identifier for scanner state to force view updates
+  private var scannerStateIdentifier: String {
+    switch scannerMode.scanState {
+    case .scanning:
+      return "scanning"
+    case .detected(let amount):
+      return "detected-\(amount)"
+    case .confirming(let amount):
+      // Include progress in ID so view updates as progress changes
+      return "confirming-\(amount)-\(Int(scannerMode.confirmationProgress * 100))"
+    case .none:
+      return "none"
     }
   }
 
@@ -717,6 +737,7 @@ struct ContentView: View {
               RoundedRectangle(cornerRadius: 2)
                 .fill(selectedTheme.accentColor)
                 .frame(width: geometry.size.width * scannerMode.confirmationProgress, height: 4)
+                .animation(.linear(duration: 0.05), value: scannerMode.confirmationProgress)
             }
           }
           .frame(height: 4)

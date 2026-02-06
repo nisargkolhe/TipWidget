@@ -191,23 +191,26 @@ struct CameraSheetRootView: View {
 
   @ViewBuilder
   private var cameraLayer: some View {
-    if isCameraFrozen, let image = capturedImage {
-      // Show frozen captured image behind the sheet
-      GeometryReader { geometry in
-        Image(uiImage: image)
-          .resizable()
-          .aspectRatio(contentMode: .fill)
-          .frame(width: geometry.size.width, height: geometry.size.height)
-          .clipped()
-      }
-    } else {
-      // Live camera feed
+    ZStack {
+      // Live camera feed - always present to avoid recreation issues
       DataScannerRepresentable(
         onTextRecognized: handleRecognizedText,
         onScannerReady: { scanner in
           scannerController = scanner
         }
       )
+      .opacity(isCameraFrozen ? 0 : 1)
+
+      // Captured image overlay when frozen
+      if isCameraFrozen, let image = capturedImage {
+        GeometryReader { geometry in
+          Image(uiImage: image)
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
+        }
+      }
     }
   }
 
@@ -324,7 +327,8 @@ struct CameraSheetRootView: View {
         // Amount changed, reset confirmation and update
         confirmationTask?.cancel()
         confirmationProgress = 0
-        isCameraFrozen = false
+        // Don't unfreeze - just update the state and recapture
+        // The new capture will replace the old one
         captureAndFreeze()
         withAnimation {
           scanState = .detected(amount)
