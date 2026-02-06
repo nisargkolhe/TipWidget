@@ -35,7 +35,7 @@ enum ScanState: Equatable {
 struct CameraScannerView: View {
   let tipPresets: [ConfigurableTipPreset]
   let theme: ColorTheme
-  let onAmountSelected: (String) -> Void
+  let onAmountSelected: (String, UIImage?) -> Void
   let onManualEntry: () -> Void
 
   @State private var scanState: ScanState = .scanning
@@ -47,9 +47,13 @@ struct CameraScannerView: View {
   @State private var confirmationTask: Task<Void, Never>?
   @State private var stableAmount: Double?
   @State private var stableAmountTime: Date = .distantPast
+  @State private var capturedImage: UIImage? = nil
 
   // Animation states
   @State private var scannerPulse: Bool = false
+
+  // Reference to scanner for image capture
+  @State private var scannerController: DataScannerViewController?
 
   private let confirmationDuration: Double = 1.5
   private let timeoutDuration: UInt64 = 10_000_000_000 // 10 seconds in nanoseconds
@@ -57,8 +61,13 @@ struct CameraScannerView: View {
 
   var body: some View {
     ZStack(alignment: .bottom) {
-      DataScannerRepresentable(onTextRecognized: handleRecognizedText)
-        .ignoresSafeArea()
+      DataScannerRepresentable(
+        onTextRecognized: handleRecognizedText,
+        onScannerReady: { scanner in
+          scannerController = scanner
+        }
+      )
+      .ignoresSafeArea()
 
       // Scanning indicator overlay (only during scanning state)
       if case .scanning = scanState {
@@ -347,7 +356,36 @@ struct CameraScannerView: View {
     let formatted = bill.truncatingRemainder(dividingBy: 1) == 0
       ? String(Int(bill))
       : String(format: "%.2f", bill)
-    onAmountSelected(formatted)
+
+    // Capture the current frame before navigating
+    if let scanner = scannerController {
+      captureFrame(from: scanner) { image in
+        onAmountSelected(formatted, image)
+      }
+    } else {
+      onAmountSelected(formatted, nil)
+    }
+  }
+
+  private func captureFrame(from scanner: DataScannerViewController, completion: @escaping (UIImage?) -> Void) {
+    // Use capturePhoto for high-quality capture
+    Task {
+      do {
+        let photo = try await scanner.capturePhoto()
+        await MainActor.run {
+          completion(photo)
+        }
+      } catch {
+        // Fallback: try to get a snapshot from the view
+        await MainActor.run {
+          let renderer = UIGraphicsImageRenderer(bounds: scanner.view.bounds)
+          let snapshot = renderer.image { context in
+            scanner.view.drawHierarchy(in: scanner.view.bounds, afterScreenUpdates: false)
+          }
+          completion(snapshot)
+        }
+      }
+    }
   }
 
   private func resetToScanning() {
@@ -634,6 +672,7 @@ struct ReceiptScannerView: View {
 // MARK: - DataScanner UIViewControllerRepresentable
 struct DataScannerRepresentable: UIViewControllerRepresentable {
   let onTextRecognized: ([RecognizedItem]) -> Void
+  var onScannerReady: ((DataScannerViewController) -> Void)?
 
   func makeUIViewController(context: Context) -> DataScannerViewController {
     let scanner = DataScannerViewController(
@@ -645,6 +684,12 @@ struct DataScannerRepresentable: UIViewControllerRepresentable {
     )
     scanner.delegate = context.coordinator
     try? scanner.startScanning()
+
+    // Notify parent that scanner is ready
+    DispatchQueue.main.async {
+      onScannerReady?(scanner)
+    }
+
     return scanner
   }
 

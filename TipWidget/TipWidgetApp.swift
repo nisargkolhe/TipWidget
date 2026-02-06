@@ -21,12 +21,18 @@ class WidgetLaunchData: ObservableObject {
   }
 }
 
-/// Represents the calculator presentation state with the bill amount.
+/// Represents the calculator presentation state with the bill amount and optional captured image.
 /// Using an Identifiable struct ensures SwiftUI's fullScreenCover(item:) receives
 /// the current value at presentation time, not a stale captured value.
 private struct CalculatorPresentation: Identifiable {
   let id = UUID()
   let billAmount: String?
+  let capturedImage: UIImage?
+
+  /// Whether this presentation should show the tip overlay (has image) vs calculator
+  var hasCapturedImage: Bool {
+    capturedImage != nil
+  }
 }
 
 @main
@@ -46,9 +52,9 @@ struct TipWidgetApp: App {
           OnboardingView(isPresented: $showOnboarding)
         }
         .onChange(of: widgetLaunchData.billAmount) { _, newValue in
-          // When widget URL provides a bill amount, show the calculator
+          // When widget URL provides a bill amount, show the calculator (no image)
           if newValue != nil {
-            calculatorPresentation = CalculatorPresentation(billAmount: nil)
+            calculatorPresentation = CalculatorPresentation(billAmount: nil, capturedImage: nil)
           }
         }
     }
@@ -61,25 +67,46 @@ struct TipWidgetApp: App {
       CameraScannerView(
         tipPresets: TipDataManager.shared.tipPresets,
         theme: TipDataManager.shared.colorTheme,
-        onAmountSelected: { amount in
-          // Create presentation with the scanned amount - fullScreenCover(item:)
-          // ensures this value is passed at presentation time, not captured earlier
-          calculatorPresentation = CalculatorPresentation(billAmount: amount)
+        onAmountSelected: { amount, image in
+          // Create presentation with the scanned amount and captured image
+          // fullScreenCover(item:) ensures values are passed at presentation time
+          calculatorPresentation = CalculatorPresentation(billAmount: amount, capturedImage: image)
         },
         onManualEntry: {
-          calculatorPresentation = CalculatorPresentation(billAmount: nil)
+          // Manual entry goes directly to calculator (no image)
+          calculatorPresentation = CalculatorPresentation(billAmount: nil, capturedImage: nil)
         }
       )
       .fullScreenCover(item: $calculatorPresentation) { presentation in
-        // The presentation item is passed directly at presentation time,
-        // ensuring the bill amount is current (fixes auto-navigation bug)
-        ContentView(
-          initialBillAmount: presentation.billAmount,
-          onDismiss: {
-            calculatorPresentation = nil
-          }
-        )
-        .environmentObject(widgetLaunchData)
+        if presentation.hasCapturedImage {
+          // Show TipOverlayView when we have a captured receipt image
+          TipOverlayView(
+            capturedImage: presentation.capturedImage,
+            billAmount: presentation.billAmount ?? "0",
+            theme: TipDataManager.shared.colorTheme,
+            tipPresets: TipDataManager.shared.tipPresets,
+            onRedoScan: {
+              // Return to camera scanner
+              calculatorPresentation = nil
+            },
+            onDismiss: {
+              // Transition to full calculator (keep bill amount, drop image)
+              calculatorPresentation = CalculatorPresentation(
+                billAmount: presentation.billAmount,
+                capturedImage: nil
+              )
+            }
+          )
+        } else {
+          // Show ContentView (calculator) for manual entry or when no image
+          ContentView(
+            initialBillAmount: presentation.billAmount,
+            onDismiss: {
+              calculatorPresentation = nil
+            }
+          )
+          .environmentObject(widgetLaunchData)
+        }
       }
     } else {
       // Fallback for devices without camera/DataScanner support
