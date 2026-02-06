@@ -63,10 +63,9 @@ struct ContentView: View {
   @EnvironmentObject var widgetLaunchData: WidgetLaunchData
 
   // Navigation from camera
-  let initialBillAmount: String?
   let onDismiss: (() -> Void)?
 
-  @State private var billAmountString: String = ""
+  @State private var billAmountString: String
   @State private var tipPercentage: Double = TipDataManager.shared.lastPresetValue
   @State private var customTipAmount: String = {
     let manager = TipDataManager.shared
@@ -102,7 +101,9 @@ struct ContentView: View {
   @State private var showReceiptScanner: Bool = false
 
   init(initialBillAmount: String? = nil, onDismiss: (() -> Void)? = nil) {
-    self.initialBillAmount = initialBillAmount
+    // Initialize billAmountString from initialBillAmount in init to ensure it's set
+    // before the view appears (onAppear can be too late for @State initialization)
+    self._billAmountString = State(initialValue: initialBillAmount ?? "")
     self.onDismiss = onDismiss
   }
 
@@ -315,12 +316,6 @@ struct ContentView: View {
           showReceiptScanner = false
         }
       )
-    }
-    .onAppear {
-      // Apply initial bill amount from camera scanner
-      if let initial = initialBillAmount {
-        billAmountString = initial
-      }
     }
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .active {
