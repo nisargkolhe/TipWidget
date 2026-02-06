@@ -34,9 +34,18 @@ enum ScannerMode {
     onNotRight: () -> Void,
     onManualEntry: () -> Void
   )
+  case needsPermission(
+    onRequestPermission: () -> Void,
+    onManualEntry: () -> Void
+  )
 
   var isActive: Bool {
     if case .active = self { return true }
+    return false
+  }
+
+  var isNeedsPermission: Bool {
+    if case .needsPermission = self { return true }
     return false
   }
 
@@ -298,16 +307,16 @@ struct ContentView: View {
 
   // Computed: whether we're in scanning mode (collapsed sheet over camera)
   private var isInScanningMode: Bool {
-    scannerMode.isActive && sheetDetent == .collapsed
+    (scannerMode.isActive || scannerMode.isNeedsPermission) && sheetDetent == .collapsed
   }
 
   // Computed: whether calculator content should be visible (expanded or no scanner)
   private var showCalculatorContent: Bool {
-    !scannerMode.isActive || sheetDetent == .expanded
+    (!scannerMode.isActive && !scannerMode.isNeedsPermission) || sheetDetent == .expanded
   }
 
   var body: some View {
-    if scannerMode.isActive || isSheetOverCamera {
+    if scannerMode.isActive || scannerMode.isNeedsPermission || isSheetOverCamera {
       // Sheet mode: presented over camera (presentation modifiers applied by parent)
       // Always use vertical layout in sheet mode
       sheetContent
@@ -670,22 +679,28 @@ struct ContentView: View {
 
   private var scannerDisplayCard: some View {
     VStack(spacing: 12) {
-      switch scannerMode.scanState {
-      case .scanning:
-        // Scanning state: show instructions
-        scanningStateContent
+      // Check for permission request first
+      if case .needsPermission(let onRequestPermission, let onManualEntry) = scannerMode {
+        permissionRequestContent(onRequestPermission: onRequestPermission, onManualEntry: onManualEntry)
+      } else {
+        // Normal scanning states
+        switch scannerMode.scanState {
+        case .scanning:
+          // Scanning state: show instructions
+          scanningStateContent
 
-      case .detected(let amount):
-        // Detected state: show amount with "Use this amount" button
-        detectedStateContent(amount: amount, isConfirming: false)
+        case .detected(let amount):
+          // Detected state: show amount with "Use this amount" button
+          detectedStateContent(amount: amount, isConfirming: false)
 
-      case .confirming(let amount):
-        // Confirming state: show progress bar
-        detectedStateContent(amount: amount, isConfirming: true)
+        case .confirming(let amount):
+          // Confirming state: show progress bar
+          detectedStateContent(amount: amount, isConfirming: true)
 
-      case .none:
-        // Fallback (shouldn't happen)
-        scanningStateContent
+        case .none:
+          // Fallback (shouldn't happen)
+          scanningStateContent
+        }
       }
     }
     .padding(20)
@@ -697,10 +712,57 @@ struct ContentView: View {
     }
   }
 
+  // MARK: - Permission Request Content
+
+  private func permissionRequestContent(onRequestPermission: @escaping () -> Void, onManualEntry: @escaping () -> Void) -> some View {
+    VStack(spacing: 12) {
+      Image(systemName: "camera.fill")
+        .font(.system(size: 32))
+        .foregroundStyle(selectedTheme.accentColor)
+
+      Text("Camera Access Required")
+        .font(.system(size: 17, weight: .semibold, design: .rounded))
+        .foregroundStyle(.primary)
+
+      Text("Enable camera to scan receipts with AI")
+        .font(.system(size: 14, weight: .regular, design: .rounded))
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+
+      Button {
+        onRequestPermission()
+      } label: {
+        Text("Enable Camera")
+          .font(.system(size: 17, weight: .semibold, design: .rounded))
+          .foregroundStyle(.white)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 14)
+          .background(selectedTheme.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+      }
+
+      Button {
+        onManualEntry()
+      } label: {
+        HStack(spacing: 6) {
+          Image(systemName: "keyboard")
+            .font(.system(size: 14))
+          Text("Enter manually")
+            .font(.system(size: 15, weight: .medium, design: .rounded))
+        }
+        .foregroundStyle(.secondary)
+        .padding(.top, 4)
+      }
+      .buttonStyle(.plain)
+    }
+  }
+
   /// Unique identifier for scanner state to force view updates
   /// NOTE: Progress is NOT included here - only state transitions should change the ID
   /// Progress updates should animate the progress bar, not recreate the entire view
   private var scannerStateIdentifier: String {
+    if scannerMode.isNeedsPermission {
+      return "permission"
+    }
     switch scannerMode.scanState {
     case .scanning:
       return "scanning"
