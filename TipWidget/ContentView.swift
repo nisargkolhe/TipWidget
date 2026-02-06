@@ -34,18 +34,9 @@ enum ScannerMode {
     onNotRight: () -> Void,
     onManualEntry: () -> Void
   )
-  case needsPermission(
-    onRequestPermission: () -> Void,
-    onManualEntry: () -> Void
-  )
 
   var isActive: Bool {
     if case .active = self { return true }
-    return false
-  }
-
-  var needsPermission: Bool {
-    if case .needsPermission = self { return true }
     return false
   }
 
@@ -667,9 +658,6 @@ struct ContentView: View {
       if isInScanningMode {
         // Scanning mode: show scanner-specific content in the card
         scannerDisplayCard
-      } else if scannerMode.needsPermission {
-        // Permission needed: show permission request card
-        permissionRequestCard
       } else {
         // Normal calculator mode
         normalCalculatorCard
@@ -706,59 +694,6 @@ struct ContentView: View {
     .animation(.easeInOut(duration: 0.2), value: scannerMode.scanState)
     .onAppear {
       startCursorBlink()
-    }
-  }
-
-  // MARK: - Permission Request Card
-
-  private var permissionRequestCard: some View {
-    VStack(spacing: 16) {
-      Image(systemName: "camera.fill")
-        .font(.system(size: 40))
-        .foregroundStyle(selectedTheme.accentColor)
-
-      Text("Camera Access Required")
-        .font(.system(size: 18, weight: .semibold, design: .rounded))
-        .foregroundStyle(.primary)
-
-      Text("Enable camera access to scan receipts with AI and instantly calculate tips.")
-        .font(.system(size: 14, weight: .regular, design: .rounded))
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
-
-      if case .needsPermission(let onRequestPermission, _) = scannerMode {
-        Button {
-          onRequestPermission()
-        } label: {
-          Text("Enable Camera")
-            .font(.system(size: 17, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(selectedTheme.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-      }
-
-      if case .needsPermission(_, let onManualEntry) = scannerMode {
-        Button {
-          onManualEntry()
-        } label: {
-          HStack(spacing: 6) {
-            Image(systemName: "keyboard")
-              .font(.system(size: 14))
-            Text("Continue without camera")
-              .font(.system(size: 15, weight: .medium, design: .rounded))
-          }
-          .foregroundStyle(.secondary)
-        }
-        .buttonStyle(.plain)
-      }
-    }
-    .padding(24)
-    .background {
-      RoundedRectangle(cornerRadius: 20, style: .continuous)
-        .fill(.ultraThinMaterial)
-        .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
     }
   }
 

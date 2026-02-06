@@ -158,6 +158,11 @@ struct CameraSheetRootView: View {
       if hasCameraPermission, case .scanning = scanState, !showFullCalculator {
         scanningIndicator
       }
+
+      // Permission request card (shown where scanning indicator would be)
+      if !hasCameraPermission && !showFullCalculator {
+        permissionRequestCard
+      }
     }
     .sheet(isPresented: $isSheetPresented) {
       // ContentView as bottom sheet
@@ -260,38 +265,21 @@ struct CameraSheetRootView: View {
 
   /// Determines the scanner mode based on permission and state
   private var computedScannerMode: ScannerMode {
-    // If in full calculator mode, always disabled
-    if showFullCalculator {
+    // If in full calculator mode or no camera permission, always disabled
+    // (Permission card is shown in camera area, not in sheet)
+    if showFullCalculator || !hasCameraPermission {
       return .disabled
     }
 
-    // Check camera permission
-    switch cameraPermission {
-    case .authorized:
-      // Permission granted, show active scanner
-      return .active(
-        scanState: scanState,
-        confirmationProgress: confirmationProgress,
-        showTimeoutHint: showTimeoutHint,
-        onUseAmount: { handleUseAmount() },
-        onNotRight: { resetToScanning() },
-        onManualEntry: { enterManualMode() }
-      )
-    case .notDetermined:
-      // Permission not yet requested, show permission request
-      return .needsPermission(
-        onRequestPermission: { requestCameraPermission() },
-        onManualEntry: { enterManualModeWithoutPermission() }
-      )
-    case .denied, .restricted:
-      // Permission denied, show permission request with settings option
-      return .needsPermission(
-        onRequestPermission: { openAppSettings() },
-        onManualEntry: { enterManualModeWithoutPermission() }
-      )
-    @unknown default:
-      return .disabled
-    }
+    // Permission granted, show active scanner
+    return .active(
+      scanState: scanState,
+      confirmationProgress: confirmationProgress,
+      showTimeoutHint: showTimeoutHint,
+      onUseAmount: { handleUseAmount() },
+      onNotRight: { resetToScanning() },
+      onManualEntry: { enterManualMode() }
+    )
   }
 
   private func enterManualModeWithoutPermission() {
@@ -369,6 +357,70 @@ struct CameraSheetRootView: View {
     withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
       scannerPulse = true
     }
+  }
+
+  // MARK: - Permission Request Card
+
+  private var permissionRequestCard: some View {
+    let theme = TipDataManager.shared.colorTheme
+
+    return VStack {
+      Spacer()
+
+      VStack(spacing: 16) {
+        Image(systemName: "camera.fill")
+          .font(.system(size: 40))
+          .foregroundStyle(theme.accentColor)
+
+        Text("Camera Access Required")
+          .font(.system(size: 18, weight: .semibold, design: .rounded))
+          .foregroundStyle(.primary)
+
+        Text("Enable camera access to scan receipts with AI and instantly calculate tips.")
+          .font(.system(size: 14, weight: .regular, design: .rounded))
+          .foregroundStyle(.secondary)
+          .multilineTextAlignment(.center)
+
+        Button {
+          if cameraPermission == .notDetermined {
+            requestCameraPermission()
+          } else {
+            openAppSettings()
+          }
+        } label: {
+          Text(cameraPermission == .notDetermined ? "Enable Camera" : "Open Settings")
+            .font(.system(size: 17, weight: .semibold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(theme.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+
+        Button {
+          enterManualModeWithoutPermission()
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: "keyboard")
+              .font(.system(size: 14))
+            Text("Continue without camera")
+              .font(.system(size: 15, weight: .medium, design: .rounded))
+          }
+          .foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+      }
+      .padding(24)
+      .frame(maxWidth: 300)
+      .background {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+          .fill(.ultraThinMaterial)
+          .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
+      }
+
+      Spacer()
+      Spacer()
+    }
+    .padding(.bottom, 280) // Offset from sheet, same as scanningIndicator
   }
 
   // MARK: - Text Recognition & State Machine
