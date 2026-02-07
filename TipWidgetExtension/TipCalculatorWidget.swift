@@ -630,6 +630,22 @@ struct InteractiveTipWidgetView: View {
 
   var body: some View {
     VStack(spacing: 6) {
+<<<<<<< HEAD
+=======
+      // Camera indicator - shows widget taps open camera
+      HStack(spacing: 4) {
+        Image(systemName: "camera.viewfinder")
+          .font(.system(size: 11, weight: .medium))
+          .foregroundStyle(isGlassMode ? .primary.opacity(0.5) : entry.colorTheme.accentColor.opacity(0.7))
+        Text("Tap to scan")
+          .font(.system(size: 11, weight: .medium, design: .rounded))
+          .foregroundStyle(.secondary.opacity(0.8))
+        Spacer()
+      }
+      .padding(.horizontal, 12)
+      .accessibilityLabel("This widget supports receipt scanning with camera")
+
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
       // Bill + Tip = Total Display
       calculationDisplayView
 
@@ -913,6 +929,79 @@ struct InteractiveTipWidgetView: View {
   }
 }
 
+<<<<<<< HEAD
+=======
+// MARK: - Quick Capture Widget (Small)
+
+struct QuickCaptureProvider: TimelineProvider {
+  func placeholder(in context: Context) -> QuickCaptureEntry {
+    QuickCaptureEntry(date: Date(), colorTheme: .defaultTheme)
+  }
+
+  func getSnapshot(in context: Context, completion: @escaping (QuickCaptureEntry) -> Void) {
+    completion(QuickCaptureEntry(date: Date(), colorTheme: WidgetDataManager.shared.colorTheme))
+  }
+
+  func getTimeline(in context: Context, completion: @escaping (Timeline<QuickCaptureEntry>) -> Void) {
+    let entry = QuickCaptureEntry(date: Date(), colorTheme: WidgetDataManager.shared.colorTheme)
+    completion(Timeline(entries: [entry], policy: .never))
+  }
+}
+
+struct QuickCaptureEntry: TimelineEntry {
+  let date: Date
+  let colorTheme: ColorTheme
+}
+
+struct QuickCaptureWidgetView: View {
+  let entry: QuickCaptureEntry
+
+  var body: some View {
+    VStack(spacing: 6) {
+      Spacer()
+
+      // App icon per locked decision: "App icon + camera indicator"
+      Image("AppIconSmall")
+        .resizable()
+        .aspectRatio(contentMode: .fit)
+        .frame(width: 44, height: 44)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+      // Camera indicator
+      HStack(spacing: 4) {
+        Image(systemName: "camera.viewfinder")
+          .font(.system(size: 14, weight: .medium))
+          .foregroundStyle(entry.colorTheme.accentColor)
+        Text("Scan Receipt")
+          .font(.system(size: 13, weight: .semibold, design: .rounded))
+          .foregroundStyle(.secondary)
+      }
+
+      Spacer()
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .accessibilityLabel("Scan receipt with camera")
+    .widgetURL(URL(string: "tipwidget://camera")!)
+  }
+}
+
+struct QuickCaptureWidget: Widget {
+  let kind: String = "QuickCaptureWidget"
+
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: QuickCaptureProvider()) { entry in
+      QuickCaptureWidgetView(entry: entry)
+        .containerBackground(for: .widget) {
+          entry.colorTheme.widgetBackgroundGradient
+        }
+    }
+    .configurationDisplayName("Quick Capture")
+    .description("Tap to scan a receipt with your camera.")
+    .supportedFamilies([.systemSmall])
+  }
+}
+
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 // MARK: - Preview
 #Preview("Large Interactive", as: .systemLarge) {
   TipCalculatorInteractiveWidget()

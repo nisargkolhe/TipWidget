@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'TipWidget' in project 'TipWidget'
+➜ Explicit dependency on target 'TipWidgetExtension' in project 'TipWidget'
+Target 'TipWidgetExtension' in project 'TipWidget' (no dependencies)

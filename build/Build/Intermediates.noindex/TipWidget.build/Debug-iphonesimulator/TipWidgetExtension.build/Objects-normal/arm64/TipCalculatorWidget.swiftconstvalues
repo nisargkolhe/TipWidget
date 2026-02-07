@@ -1,0 +1,2832 @@
+[
+  {
+    "typeName": "TipWidgetExtension.ColorTheme",
+    "mangledTypeName": "18TipWidgetExtension10ColorThemeO",
+    "kind": "enum",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 16,
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "Swift.Decodable",
+      "Swift.Encodable",
+      "Swift.CaseIterable",
+      "Swift.Identifiable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.RawRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Decodable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Encodable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.CaseIterable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.AppEnum",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.StaticDisplayRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.CaseDisplayRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "RawValue",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "AllCases",
+        "substitutedTypeName": "Swift.Array<TipWidgetExtension.ColorTheme>",
+        "substitutedMangledTypeName": "Say18TipWidgetExtension10ColorThemeOG"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "TipWidgetExtension.ColorTheme",
+        "substitutedMangledTypeName": "18TipWidgetExtension10ColorThemeO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "TipWidgetExtension.ColorTheme",
+        "substitutedMangledTypeName": "18TipWidgetExtension10ColorThemeO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy18TipWidgetExtension10ColorThemeO_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 27,
+        "valueKind": "RawLiteral",
+        "value": "Color Theme"
+      },
+      {
+        "label": "caseDisplayRepresentations",
+        "type": "Swift.Dictionary<TipWidgetExtension.ColorTheme, AppIntents.DisplayRepresentation>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 29,
+        "valueKind": "Dictionary",
+        "value": [
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "defaultTheme"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Default"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "green"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Mint"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "blue"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Ocean"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "purple"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Lavender"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "orange"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Sunset"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "pink"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Rose"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "teal"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Teal"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "blush"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Blush"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "graphite"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Graphite"
+            }
+          }
+        ]
+      },
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 41,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayName",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 43,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "accentColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 57,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "widgetBackgroundColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 71,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "widgetBackgroundGradient",
+        "type": "SwiftUICore.LinearGradient",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 78,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "numpadButtonColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 97,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "numpadButtonHighlight",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 104,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "numpadButtonBorderColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 111,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "primaryTextColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 118,
+        "valueKind": "MemberReference",
+        "value": {
+          "baseType": "SwiftUICore.Color",
+          "memberLabel": "primary"
+        }
+      },
+      {
+        "label": "secondaryTextColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 122,
+        "valueKind": "MemberReference",
+        "value": {
+          "baseType": "SwiftUICore.Color",
+          "memberLabel": "secondary"
+        }
+      },
+      {
+        "label": "numpadTextColor",
+        "type": "SwiftUICore.Color",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 126,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "allCases",
+        "type": "Swift.Array<TipWidgetExtension.ColorTheme>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "defaultTheme"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "green"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "blue"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "purple"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "orange"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "pink"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "teal"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "blush"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "graphite"
+            }
+          }
+        ]
+      },
+      {
+        "label": "rawValue",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "Runtime"
+      }
+    ],
+    "cases": [
+      {
+        "name": "defaultTheme",
+        "rawValue": "default"
+      },
+      {
+        "name": "green",
+        "rawValue": "green"
+      },
+      {
+        "name": "blue",
+        "rawValue": "blue"
+      },
+      {
+        "name": "purple",
+        "rawValue": "purple"
+      },
+      {
+        "name": "orange",
+        "rawValue": "orange"
+      },
+      {
+        "name": "pink",
+        "rawValue": "pink"
+      },
+      {
+        "name": "teal",
+        "rawValue": "teal"
+      },
+      {
+        "name": "blush",
+        "rawValue": "blush"
+      },
+      {
+        "name": "graphite",
+        "rawValue": "graphite"
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.TipPresetType",
+    "mangledTypeName": "18TipWidgetExtension0A10PresetTypeO",
+    "kind": "enum",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 135,
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "Swift.Decodable",
+      "Swift.Encodable",
+      "Swift.CaseIterable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.RawRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Decodable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Encodable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.CaseIterable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.AppEnum",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.StaticDisplayRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.CaseDisplayRepresentable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "RawValue",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "AllCases",
+        "substitutedTypeName": "Swift.Array<TipWidgetExtension.TipPresetType>",
+        "substitutedMangledTypeName": "Say18TipWidgetExtension0A10PresetTypeOG"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "TipWidgetExtension.TipPresetType",
+        "substitutedMangledTypeName": "18TipWidgetExtension0A10PresetTypeO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "TipWidgetExtension.TipPresetType",
+        "substitutedMangledTypeName": "18TipWidgetExtension0A10PresetTypeO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy18TipWidgetExtension0G10PresetTypeO_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 139,
+        "valueKind": "RawLiteral",
+        "value": "Tip Type"
+      },
+      {
+        "label": "caseDisplayRepresentations",
+        "type": "Swift.Dictionary<TipWidgetExtension.TipPresetType, AppIntents.DisplayRepresentation>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 143,
+        "valueKind": "Dictionary",
+        "value": [
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Percentage (%)"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "fixed"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Fixed Amount ($)"
+            }
+          }
+        ]
+      },
+      {
+        "label": "allCases",
+        "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "percentage"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "fixed"
+            }
+          }
+        ]
+      },
+      {
+        "label": "rawValue",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "Runtime"
+      }
+    ],
+    "cases": [
+      {
+        "name": "percentage",
+        "rawValue": "percentage"
+      },
+      {
+        "name": "fixed",
+        "rawValue": "fixed"
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.TipWidgetConfigurationIntent",
+    "mangledTypeName": "18TipWidgetExtension0aB19ConfigurationIntentV",
+    "kind": "struct",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 328,
+    "conformances": [
+      "AppIntents.WidgetConfigurationIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.WidgetConfigurationIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "NeverResult",
+        "substitutedTypeName": "Swift.Never",
+        "substitutedMangledTypeName": "s5NeverO"
+      },
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "Swift.Never",
+        "substitutedMangledTypeName": "s5NeverO"
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy18TipWidgetExtension0fg13ConfigurationC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_theme",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.ColorTheme>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 333,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.ColorTheme>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Theme"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.ColorTheme>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "defaultTheme"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.ColorTheme>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_preset1Type",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 336,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 1 Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_preset1Value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 339,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 1 Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "15.0"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_preset2Type",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 342,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 2 Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_preset2Value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 345,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 2 Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "18.0"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_preset3Type",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 348,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 3 Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_preset3Value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 351,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 3 Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "20.0"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 329,
+        "valueKind": "RawLiteral",
+        "value": "Configure Widget"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 330,
+        "valueKind": "RawLiteral",
+        "value": "Customize the widget appearance and tip presets"
+      },
+      {
+        "label": "theme",
+        "type": "TipWidgetExtension.ColorTheme",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 333,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.ColorTheme>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Theme"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.ColorTheme>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "defaultTheme"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.ColorTheme>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 332,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Theme"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<TipWidgetExtension.ColorTheme>",
+                "valueKind": "Enum",
+                "value": {
+                  "name": "defaultTheme"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$theme",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.ColorTheme>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 333,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "preset1Type",
+        "type": "TipWidgetExtension.TipPresetType",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 336,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 1 Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 335,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset 1 Type"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+                "valueKind": "Enum",
+                "value": {
+                  "name": "percentage"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$preset1Type",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 336,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "preset1Value",
+        "type": "Swift.Double",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 339,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 1 Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "15.0"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 338,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset 1 Value"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Double>",
+                "valueKind": "RawLiteral",
+                "value": "15.0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$preset1Value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 339,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "preset2Type",
+        "type": "TipWidgetExtension.TipPresetType",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 342,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 2 Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 341,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset 2 Type"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+                "valueKind": "Enum",
+                "value": {
+                  "name": "percentage"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$preset2Type",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 342,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "preset2Value",
+        "type": "Swift.Double",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 345,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 2 Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "18.0"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 344,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset 2 Value"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Double>",
+                "valueKind": "RawLiteral",
+                "value": "18.0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$preset2Value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 345,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "preset3Type",
+        "type": "TipWidgetExtension.TipPresetType",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 348,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 3 Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "percentage"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<TipWidgetExtension.TipPresetType>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 347,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset 3 Type"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<TipWidgetExtension.TipPresetType>",
+                "valueKind": "Enum",
+                "value": {
+                  "name": "percentage"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$preset3Type",
+        "type": "AppIntents.IntentParameter<TipWidgetExtension.TipPresetType>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 348,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "preset3Value",
+        "type": "Swift.Double",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 351,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset 3 Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "20.0"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 350,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset 3 Value"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Double>",
+                "valueKind": "RawLiteral",
+                "value": "20.0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$preset3Value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 351,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "presets",
+        "type": "Swift.Array<TipWidgetExtension.ConfigurableTipPreset>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 353,
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "InitCall",
+            "value": {
+              "type": "TipWidgetExtension.ConfigurableTipPreset",
+              "arguments": [
+                {
+                  "label": "id",
+                  "type": "Swift.Int",
+                  "valueKind": "RawLiteral",
+                  "value": "0"
+                },
+                {
+                  "label": "type",
+                  "type": "TipWidgetExtension.TipPresetType",
+                  "valueKind": "Runtime"
+                },
+                {
+                  "label": "value",
+                  "type": "Swift.Double",
+                  "valueKind": "Runtime"
+                }
+              ]
+            }
+          },
+          {
+            "valueKind": "InitCall",
+            "value": {
+              "type": "TipWidgetExtension.ConfigurableTipPreset",
+              "arguments": [
+                {
+                  "label": "id",
+                  "type": "Swift.Int",
+                  "valueKind": "RawLiteral",
+                  "value": "1"
+                },
+                {
+                  "label": "type",
+                  "type": "TipWidgetExtension.TipPresetType",
+                  "valueKind": "Runtime"
+                },
+                {
+                  "label": "value",
+                  "type": "Swift.Double",
+                  "valueKind": "Runtime"
+                }
+              ]
+            }
+          },
+          {
+            "valueKind": "InitCall",
+            "value": {
+              "type": "TipWidgetExtension.ConfigurableTipPreset",
+              "arguments": [
+                {
+                  "label": "id",
+                  "type": "Swift.Int",
+                  "valueKind": "RawLiteral",
+                  "value": "2"
+                },
+                {
+                  "label": "type",
+                  "type": "TipWidgetExtension.TipPresetType",
+                  "valueKind": "Runtime"
+                },
+                {
+                  "label": "value",
+                  "type": "Swift.Double",
+                  "valueKind": "Runtime"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.AppendDigitIntent",
+    "mangledTypeName": "18TipWidgetExtension17AppendDigitIntentV",
+    "kind": "struct",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 467,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "18TipWidgetExtension17AppendDigitIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy18TipWidgetExtension011AppendDigitC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_digit",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 472,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Digit"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 468,
+        "valueKind": "RawLiteral",
+        "value": "Append Digit"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 469,
+        "valueKind": "RawLiteral",
+        "value": "Append a digit to the bill amount"
+      },
+      {
+        "label": "digit",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 472,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Digit"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 471,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Digit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$digit",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 472,
+        "valueKind": "Runtime"
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.AppendDecimalIntent",
+    "mangledTypeName": "18TipWidgetExtension19AppendDecimalIntentV",
+    "kind": "struct",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 504,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "18TipWidgetExtension19AppendDecimalIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy18TipWidgetExtension013AppendDecimalC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 505,
+        "valueKind": "RawLiteral",
+        "value": "Append Decimal"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 506,
+        "valueKind": "RawLiteral",
+        "value": "Append a decimal point to the bill amount"
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.DeleteDigitIntent",
+    "mangledTypeName": "18TipWidgetExtension17DeleteDigitIntentV",
+    "kind": "struct",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 527,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "18TipWidgetExtension17DeleteDigitIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy18TipWidgetExtension011DeleteDigitC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 528,
+        "valueKind": "RawLiteral",
+        "value": "Delete Digit"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 529,
+        "valueKind": "RawLiteral",
+        "value": "Delete the last digit from the bill amount"
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.ClearBillIntent",
+    "mangledTypeName": "18TipWidgetExtension15ClearBillIntentV",
+    "kind": "struct",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 543,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "18TipWidgetExtension15ClearBillIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy18TipWidgetExtension09ClearBillC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 544,
+        "valueKind": "RawLiteral",
+        "value": "Clear Bill"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 545,
+        "valueKind": "RawLiteral",
+        "value": "Clear the current bill amount"
+      }
+    ]
+  },
+  {
+    "typeName": "TipWidgetExtension.SelectTipPresetIntent",
+    "mangledTypeName": "18TipWidgetExtension06SelectA12PresetIntentV",
+    "kind": "struct",
+    "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+    "line": 553,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "TipWidgetExtension"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "18TipWidgetExtension06SelectA12PresetIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy18TipWidgetExtension06Selectf6PresetC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_presetId",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 558,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset ID"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_presetType",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 561,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 564,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 554,
+        "valueKind": "RawLiteral",
+        "value": "Select Tip Preset"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 555,
+        "valueKind": "RawLiteral",
+        "value": "Select a tip preset"
+      },
+      {
+        "label": "presetId",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 558,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Preset ID"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 557,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Preset ID"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$presetId",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 558,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "presetType",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 561,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Type"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 560,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Type"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$presetType",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 561,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "value",
+        "type": "Swift.Double",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 564,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Value"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "RawLiteral",
+              "value": "nil"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+            "line": 563,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Value"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$value",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+        "line": 564,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

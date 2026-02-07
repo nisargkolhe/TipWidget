@@ -12,5 +12,9 @@ import SwiftUI
 struct TipWidgetBundle: WidgetBundle {
     var body: some Widget {
         TipCalculatorInteractiveWidget()
+<<<<<<< HEAD
+=======
+        QuickCaptureWidget()
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
     }
 }

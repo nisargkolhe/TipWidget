@@ -1,0 +1,376 @@
+{
+  "source": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidgetExtension/TipCalculatorWidget.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Color Theme",
+        "location": {
+          "startingColumn": 69,
+          "startingLine": 27
+        }
+      },
+      {
+        "comment": "",
+        "key": "Default",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 30
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mint",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 31
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ocean",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 32
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lavender",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 33
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sunset",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 34
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rose",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Teal",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 36
+        }
+      },
+      {
+        "comment": "",
+        "key": "Blush",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 37
+        }
+      },
+      {
+        "comment": "",
+        "key": "Graphite",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 38
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tip Type",
+        "location": {
+          "startingColumn": 5,
+          "startingLine": 140
+        }
+      },
+      {
+        "comment": "",
+        "key": "Percentage (%)",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 145
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fixed Amount ($)",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 146
+        }
+      },
+      {
+        "comment": "",
+        "key": "Configure Widget",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 329
+        }
+      },
+      {
+        "comment": "",
+        "key": "Customize the widget appearance and tip presets",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 330
+        }
+      },
+      {
+        "comment": "",
+        "key": "Theme",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 332
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset 1 Type",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 335
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset 1 Value",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 338
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset 2 Type",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 341
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset 2 Value",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 344
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset 3 Type",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 347
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset 3 Value",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 350
+        }
+      },
+      {
+        "comment": "",
+        "key": "Append Digit",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 468
+        }
+      },
+      {
+        "comment": "",
+        "key": "Append a digit to the bill amount",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 469
+        }
+      },
+      {
+        "comment": "",
+        "key": "Digit",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 471
+        }
+      },
+      {
+        "comment": "",
+        "key": "Append Decimal",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 505
+        }
+      },
+      {
+        "comment": "",
+        "key": "Append a decimal point to the bill amount",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 506
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete Digit",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 528
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete the last digit from the bill amount",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 529
+        }
+      },
+      {
+        "comment": "",
+        "key": "Clear Bill",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 544
+        }
+      },
+      {
+        "comment": "",
+        "key": "Clear the current bill amount",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 545
+        }
+      },
+      {
+        "comment": "",
+        "key": "Select Tip Preset",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 554
+        }
+      },
+      {
+        "comment": "",
+        "key": "Select a tip preset",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 555
+        }
+      },
+      {
+        "comment": "",
+        "key": "Preset ID",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 557
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 560
+        }
+      },
+      {
+        "comment": "",
+        "key": "Value",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 563
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tip Calculator",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 599
+        }
+      },
+      {
+        "comment": "",
+        "key": "Calculate tips directly from your home screen with a full numpad.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 600
+        }
+      },
+      {
+        "comment": "",
+        "key": "=",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 681
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%@",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 653
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bill",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 657
+        }
+      },
+      {
+        "comment": "",
+        "key": "+",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 664
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tip",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 671
+        }
+      },
+      {
+        "comment": "",
+        "key": "Total",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 687
+        }
+      },
+      {
+        "comment": "",
+        "key": "C",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 868
+        }
+      },
+      {
+        "comment": "",
+        "key": ".",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 886
+        }
+      }
+    ]
+  },
+  "version": 1
+}

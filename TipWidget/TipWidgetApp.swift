@@ -60,8 +60,21 @@ struct TipWidgetApp: App {
   }
 
   private func handleWidgetURL(_ url: URL) {
+<<<<<<< HEAD
     guard url.scheme == "tipwidget",
       url.host == "open",
+=======
+    guard url.scheme == "tipwidget" else { return }
+
+    // Handle tipwidget://camera - launch to camera, reset any pending widget data
+    if url.host == "camera" {
+      widgetLaunchData.reset()
+      return
+    }
+
+    // Existing "open" handling - passes bill state from large widget
+    guard url.host == "open",
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
       let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
       let queryItems = components.queryItems
     else { return }

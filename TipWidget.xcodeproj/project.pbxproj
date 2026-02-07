@@ -525,7 +525,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 			};
 			name = Debug;
 		};
@@ -569,7 +573,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 			};
 			name = Release;
 		};
@@ -592,7 +600,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 6.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TipWidget.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TipWidget";
 			};
 			name = Debug;
@@ -616,7 +628,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 6.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TipWidget.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TipWidget";
 			};
 			name = Release;
@@ -639,7 +655,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 6.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 				TEST_TARGET_NAME = TipWidget;
 			};
 			name = Debug;
@@ -662,7 +682,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 6.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 				TEST_TARGET_NAME = TipWidget;
 			};
 			name = Release;
@@ -696,7 +720,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 			};
 			name = Debug;
 		};
@@ -729,7 +757,11 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+<<<<<<< HEAD
 				TARGETED_DEVICE_FAMILY = 1;
+=======
+				TARGETED_DEVICE_FAMILY = "1,2";
+>>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 			};
 			name = Release;
 		};

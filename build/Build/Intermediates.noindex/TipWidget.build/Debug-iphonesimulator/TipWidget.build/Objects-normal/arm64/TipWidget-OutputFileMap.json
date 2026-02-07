@@ -1,0 +1,59 @@
+{
+  "" : {
+    "diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidget-primary.dia",
+    "emit-module-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidget-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidget-primary-emit-module.dia",
+    "pch" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidget-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidget-primary.swiftdeps"
+  },
+  "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidget/ContentView.swift" : {
+    "const-values" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.swiftconstvalues",
+    "dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.d",
+    "diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.dia",
+    "index-unit-output-path" : "/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.o",
+    "swift-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView.swiftdeps",
+    "swiftmodule" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/ContentView~partial.swiftmodule"
+  },
+  "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidget/OnboardingView.swift" : {
+    "const-values" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.swiftconstvalues",
+    "dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.d",
+    "diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.dia",
+    "index-unit-output-path" : "/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.o",
+    "llvm-bc" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.bc",
+    "object" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.o",
+    "swift-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView.swiftdeps",
+    "swiftmodule" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/OnboardingView~partial.swiftmodule"
+  },
+  "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidget/TipCalculator.swift" : {
+    "const-values" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.swiftconstvalues",
+    "dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.d",
+    "diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.dia",
+    "index-unit-output-path" : "/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.o",
+    "llvm-bc" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.bc",
+    "object" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.o",
+    "swift-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator.swiftdeps",
+    "swiftmodule" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipCalculator~partial.swiftmodule"
+  },
+  "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidget/TipWidgetApp.swift" : {
+    "const-values" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.swiftconstvalues",
+    "dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.d",
+    "diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.dia",
+    "index-unit-output-path" : "/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.o",
+    "llvm-bc" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.bc",
+    "object" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.o",
+    "swift-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp.swiftdeps",
+    "swiftmodule" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/TipWidgetApp~partial.swiftmodule"
+  },
+  "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "const-values" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftconstvalues",
+    "dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.d",
+    "diagnostics" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.dia",
+    "index-unit-output-path" : "/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "swift-dependencies" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftdeps",
+    "swiftmodule" : "/Users/nisargkolhe/projects/tipwidget/TipWidget/build/Build/Intermediates.noindex/TipWidget.build/Debug-iphonesimulator/TipWidget.build/Objects-normal/arm64/GeneratedAssetSymbols~partial.swiftmodule"
+  }
+}

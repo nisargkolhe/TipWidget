@@ -1,0 +1,32 @@
+{
+  "source": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidget/OnboardingView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Skip",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 63
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continue",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 103
+        }
+      },
+      {
+        "comment": "",
+        "key": "Get Started",
+        "location": {
+          "startingColumn": 63,
+          "startingLine": 103
+        }
+      }
+    ]
+  },
+  "version": 1
+}

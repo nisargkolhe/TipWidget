@@ -1,0 +1,272 @@
+{
+  "source": "/Users/nisargkolhe/projects/tipwidget/TipWidget/TipWidget/ContentView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "tippr.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 326
+        }
+      },
+      {
+        "comment": "",
+        "key": "Home",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 335
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bill",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 362
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%@",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 366
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy Bill",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 391
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tip",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 397
+        }
+      },
+      {
+        "comment": "",
+        "key": "+",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 403
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%@",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 407
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy Tip",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 453
+        }
+      },
+      {
+        "comment": "",
+        "key": "Total",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy Total",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 484
+        }
+      },
+      {
+        "comment": "",
+        "key": "Per Person",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 496
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy Per Person",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 512
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 542
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enter a fixed tip above.",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 601
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 592
+        }
+      },
+      {
+        "comment": "",
+        "key": "Percentage",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 593
+        }
+      },
+      {
+        "comment": "",
+        "key": "Custom $",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 594
+        }
+      },
+      {
+        "comment": "",
+        "key": "🤑",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 614
+        }
+      },
+      {
+        "comment": "",
+        "key": "😔",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 619
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld%%",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 623
+        }
+      },
+      {
+        "comment": "",
+        "key": "C",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 730
+        }
+      },
+      {
+        "comment": "",
+        "key": ".",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 733
+        }
+      },
+      {
+        "comment": "",
+        "key": "Edit Preset",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 955
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 925
+        }
+      },
+      {
+        "comment": "",
+        "key": "Percentage (%)",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 926
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fixed Amount ($)",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 927
+        }
+      },
+      {
+        "comment": "",
+        "key": "%",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 933
+        }
+      },
+      {
+        "comment": "",
+        "key": "$",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 933
+        }
+      },
+      {
+        "comment": "",
+        "key": "0",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 938
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 959
+        }
+      },
+      {
+        "comment": "",
+        "key": "Color Theme",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1024
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1028
+        }
+      }
+    ]
+  },
+  "version": 1
+}
