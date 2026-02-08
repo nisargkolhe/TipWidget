@@ -630,8 +630,6 @@ struct InteractiveTipWidgetView: View {
 
   var body: some View {
     VStack(spacing: 6) {
-<<<<<<< HEAD
-=======
       // Camera indicator - shows widget taps open camera
       HStack(spacing: 4) {
         Image(systemName: "camera.viewfinder")
@@ -645,7 +643,6 @@ struct InteractiveTipWidgetView: View {
       .padding(.horizontal, 12)
       .accessibilityLabel("This widget supports receipt scanning with camera")
 
->>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
       // Bill + Tip = Total Display
       calculationDisplayView
 
@@ -929,8 +926,6 @@ struct InteractiveTipWidgetView: View {
   }
 }
 
-<<<<<<< HEAD
-=======
 // MARK: - Quick Capture Widget (Small)
 
 struct QuickCaptureProvider: TimelineProvider {
@@ -1001,7 +996,6 @@ struct QuickCaptureWidget: Widget {
   }
 }
 
->>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
 // MARK: - Preview
 #Preview("Large Interactive", as: .systemLarge) {
   TipCalculatorInteractiveWidget()

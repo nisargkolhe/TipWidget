@@ -299,15 +299,10 @@ struct ContentView: View {
 
   private func startCursorBlink() {
     Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-<<<<<<< HEAD
-      withAnimation(.easeInOut(duration: 0.1)) {
-        cursorVisible.toggle()
-=======
       Task { @MainActor in
         withAnimation(.easeInOut(duration: 0.1)) {
           cursorVisible.toggle()
         }
->>>>>>> f12caa0 (feat: complete camera-first tip calculator with widget support)
       }
     }
   }
