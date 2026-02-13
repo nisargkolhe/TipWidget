@@ -152,12 +152,12 @@ struct CameraScannerView: View {
             Image(systemName: "checkmark.circle.fill")
               .font(.system(size: 20))
               .foregroundStyle(.green)
+              .transition(.scale.combined(with: .opacity))
           }
           Text(bill.asCurrencyCompact)
             .font(.system(size: 24, weight: .bold, design: .rounded))
             .foregroundStyle(isConfirming ? .green : .primary)
             .blur(radius: isConfirming ? 0 : 6)
-            .animation(.easeOut(duration: 0.4), value: isConfirming)
         }
       }
 
@@ -181,7 +181,7 @@ struct CameraScannerView: View {
             .font(.system(size: 12, weight: .medium, design: .rounded))
             .foregroundStyle(.secondary)
         }
-        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .transition(.opacity.combined(with: .move(edge: .top)))
       }
 
       Divider()
@@ -226,6 +226,7 @@ struct CameraScannerView: View {
       }
       .padding(.top, 4)
     }
+    .animation(.easeOut(duration: 0.4), value: isConfirming)
   }
 
   // MARK: - Timer and Task Management

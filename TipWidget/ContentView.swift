@@ -687,21 +687,12 @@ struct ContentView: View {
       } else {
         // Normal scanning states
         switch scannerMode.scanState {
-        case .scanning:
-          // Scanning state: show instructions
+        case .scanning, .none:
           scanningStateContent
 
-        case .detected(let amount):
-          // Detected state: show amount with "Use this amount" button
-          detectedStateContent(amount: amount, isConfirming: false)
-
-        case .confirming(let amount):
-          // Confirming state: show progress bar
-          detectedStateContent(amount: amount, isConfirming: true)
-
-        case .none:
-          // Fallback (shouldn't happen)
-          scanningStateContent
+        case .detected(let amount), .confirming(let amount):
+          let isConfirming = if case .confirming = scannerMode.scanState { true } else { false }
+          detectedStateContent(amount: amount, isConfirming: isConfirming)
         }
       }
     }
@@ -829,12 +820,12 @@ struct ContentView: View {
             Image(systemName: "checkmark.circle.fill")
               .font(.system(size: 20))
               .foregroundStyle(.green)
+              .transition(.scale.combined(with: .opacity))
           }
           Text(amount.asCurrencyCompact)
             .font(.system(size: 28, weight: .bold, design: .rounded))
             .foregroundStyle(isConfirming ? .green : .primary)
             .blur(radius: isConfirming ? 0 : 6)
-            .animation(.easeOut(duration: 0.4), value: isConfirming)
         }
       }
 
@@ -844,7 +835,7 @@ struct ContentView: View {
           progress: scannerMode.confirmationProgress,
           accentColor: selectedTheme.accentColor
         )
-        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .transition(.opacity.combined(with: .move(edge: .top)))
       }
 
       Divider()
@@ -895,6 +886,7 @@ struct ContentView: View {
       }
       .padding(.top, 4)
     }
+    .animation(.easeOut(duration: 0.4), value: isConfirming)
   }
 
   // MARK: - Normal Calculator Card (Vertical Receipt Style)
