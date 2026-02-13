@@ -49,8 +49,6 @@ struct CameraScannerView: View {
   @State private var stableAmountTime: Date = .distantPast
   @State private var capturedImage: UIImage? = nil
 
-  // Animation states
-  @State private var scannerPulse: Bool = false
 
   // Reference to scanner for image capture
   @State private var scannerController: DataScannerViewController?
@@ -69,11 +67,6 @@ struct CameraScannerView: View {
       )
       .ignoresSafeArea()
 
-      // Scanning indicator overlay (only during scanning state)
-      if case .scanning = scanState {
-        scanningIndicator
-      }
-
       overlayCard
         .transition(.move(edge: .bottom))
     }
@@ -83,47 +76,6 @@ struct CameraScannerView: View {
     .onDisappear {
       cancelAllTasks()
     }
-  }
-
-  // MARK: - Scanning Indicator Animation
-  private var scanningIndicator: some View {
-    VStack {
-      Spacer()
-
-      // Viewfinder-style scanning animation
-      ZStack {
-        // Pulsing rounded rectangle outline
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-          .strokeBorder(theme.accentColor, lineWidth: 3)
-          .frame(width: 200, height: 120)
-          .opacity(scannerPulse ? 0.3 : 0.8)
-
-        // Corner brackets
-        ScannerCorners(color: theme.accentColor, opacity: scannerPulse ? 0.5 : 1.0)
-          .frame(width: 200, height: 120)
-
-        // Scanning line
-        Rectangle()
-          .fill(
-            LinearGradient(
-              colors: [.clear, theme.accentColor.opacity(0.6), .clear],
-              startPoint: .leading,
-              endPoint: .trailing
-            )
-          )
-          .frame(width: 180, height: 2)
-          .offset(y: scannerPulse ? -50 : 50)
-      }
-      .onAppear {
-        withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-          scannerPulse = true
-        }
-      }
-
-      Spacer()
-      Spacer() // Push indicator above the overlay card
-    }
-    .padding(.bottom, 180) // Offset from bottom overlay card
   }
 
   // MARK: - Overlay Card
@@ -445,49 +397,6 @@ struct CameraScannerView: View {
         }
       }
     }
-  }
-}
-
-// MARK: - Scanner Corner Brackets
-struct ScannerCorners: View {
-  let color: Color
-  let opacity: Double
-
-  var body: some View {
-    ZStack {
-      // Top-left corner
-      CornerBracket(rotation: 0, color: color, opacity: opacity)
-        .position(x: 20, y: 20)
-
-      // Top-right corner
-      CornerBracket(rotation: 90, color: color, opacity: opacity)
-        .position(x: 180, y: 20)
-
-      // Bottom-right corner
-      CornerBracket(rotation: 180, color: color, opacity: opacity)
-        .position(x: 180, y: 100)
-
-      // Bottom-left corner
-      CornerBracket(rotation: 270, color: color, opacity: opacity)
-        .position(x: 20, y: 100)
-    }
-  }
-}
-
-struct CornerBracket: View {
-  let rotation: Double
-  let color: Color
-  let opacity: Double
-
-  var body: some View {
-    Path { path in
-      path.move(to: CGPoint(x: 0, y: 15))
-      path.addLine(to: CGPoint(x: 0, y: 0))
-      path.addLine(to: CGPoint(x: 15, y: 0))
-    }
-    .stroke(color.opacity(opacity), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-    .frame(width: 15, height: 15)
-    .rotationEffect(.degrees(rotation))
   }
 }
 
