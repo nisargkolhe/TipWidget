@@ -768,11 +768,8 @@ struct ContentView: View {
     switch scannerMode.scanState {
     case .scanning:
       return "scanning"
-    case .detected(let amount):
-      return "detected-\(amount)"
-    case .confirming(let amount):
-      // Only include the amount, not progress - progress bar animates independently
-      return "confirming-\(amount)"
+    case .detected(let amount), .confirming(let amount):
+      return "amount-\(amount)"
     case .none:
       return "none"
     }
