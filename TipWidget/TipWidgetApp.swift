@@ -125,8 +125,6 @@ struct CameraSheetRootView: View {
   /// Bill amount to pass to calculator mode
   @State private var confirmedBillAmount: String?
 
-  /// Animation states for scanner
-  @State private var scannerPulse: Bool = false
 
   /// Debouncing for text recognition
   @State private var lastUpdateTime: Date = .distantPast
@@ -162,10 +160,6 @@ struct CameraSheetRootView: View {
           .ignoresSafeArea()
       }
 
-      // Scanning indicator (only during scanning state with permission)
-      if hasCameraPermission, case .scanning = scanState, !showFullCalculator {
-        scanningIndicator
-      }
     }
     .sheet(isPresented: $isSheetPresented) {
       // ContentView as bottom sheet
@@ -209,7 +203,6 @@ struct CameraSheetRootView: View {
     case .authorized:
       // Permission granted, start scanning
       startTimeoutTimer()
-      startScannerAnimation()
     case .notDetermined:
       // Will show permission request card
       sheetDetent = .expanded
@@ -231,7 +224,6 @@ struct CameraSheetRootView: View {
           showFullCalculator = false
           sheetDetent = .collapsed
           startTimeoutTimer()
-          startScannerAnimation()
         } else {
           // Permission denied, stay in expanded calculator
           showFullCalculator = true
@@ -331,51 +323,6 @@ struct CameraSheetRootView: View {
             .clipped()
         }
       }
-    }
-  }
-
-  // MARK: - Scanning Indicator Animation
-
-  private var scanningIndicator: some View {
-    let theme = TipDataManager.shared.colorTheme
-
-    return VStack {
-      Spacer()
-
-      // Viewfinder-style scanning animation
-      ZStack {
-        // Pulsing rounded rectangle outline
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-          .strokeBorder(theme.accentColor, lineWidth: 3)
-          .frame(width: 200, height: 120)
-          .opacity(scannerPulse ? 0.3 : 0.8)
-
-        // Corner brackets
-        ScannerCorners(color: theme.accentColor, opacity: scannerPulse ? 0.5 : 1.0)
-          .frame(width: 200, height: 120)
-
-        // Scanning line
-        Rectangle()
-          .fill(
-            LinearGradient(
-              colors: [.clear, theme.accentColor.opacity(0.6), .clear],
-              startPoint: .leading,
-              endPoint: .trailing
-            )
-          )
-          .frame(width: 180, height: 2)
-          .offset(y: scannerPulse ? -50 : 50)
-      }
-
-      Spacer()
-      Spacer() // Push indicator above the sheet
-    }
-    .padding(.bottom, 280) // Offset from sheet
-  }
-
-  private func startScannerAnimation() {
-    withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-      scannerPulse = true
     }
   }
 
