@@ -156,6 +156,8 @@ struct CameraScannerView: View {
           Text(bill.asCurrencyCompact)
             .font(.system(size: 24, weight: .bold, design: .rounded))
             .foregroundStyle(isConfirming ? .green : .primary)
+            .blur(radius: isConfirming ? 0 : 6)
+            .animation(.easeOut(duration: 0.4), value: isConfirming)
         }
       }
 
