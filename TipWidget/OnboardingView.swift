@@ -108,6 +108,8 @@ struct OnboardingView: View {
               .background(pages[currentPage].color)
               .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
           }
+          // Keep the button phone-sized on wide screens (iPhone Duo unfolded)
+          .frame(maxWidth: 480)
           .padding(.horizontal, 24)
         }
         .padding(.bottom, 40)
@@ -169,6 +171,7 @@ struct OnboardingPageView: View {
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
         .lineSpacing(4)
+        .frame(maxWidth: 420)
         .padding(.horizontal, 32)
         .fixedSize(horizontal: false, vertical: true)
 

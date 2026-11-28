@@ -210,6 +210,9 @@ struct ContentView: View {
   // Internal sheet presentation state
   @State private var internalSheetPresented: Bool = true
 
+  // Sheet width, used to switch to the two-column layout on wide screens
+  @State private var sheetWidth: CGFloat = 0
+
   // Track initial bill amount for onChange detection
   private let initialBillAmountValue: String?
 
@@ -317,6 +320,20 @@ struct ContentView: View {
     (!scannerMode.isActive && !scannerMode.isNeedsPermission) || sheetDetent == .expanded
   }
 
+  // MARK: - Wide Layout (iPhone Duo unfolded)
+
+  /// Width beyond any non-foldable iPhone in portrait; the unfolded iPhone Duo exceeds it
+  private static let wideLayoutMinWidth: CGFloat = 600
+
+  private func usesWideLayout(_ size: CGSize) -> Bool {
+    size.width > size.height || size.width >= Self.wideLayoutMinWidth
+  }
+
+  // Sheet keeps the vertical layout in phone landscape; only unfolded-width sheets go two-column
+  private var usesWideSheetLayout: Bool {
+    sheetWidth >= Self.wideLayoutMinWidth
+  }
+
   var body: some View {
     if scannerMode.isActive || scannerMode.isNeedsPermission || isSheetOverCamera {
       // Sheet mode: presented over camera (presentation modifiers applied by parent)
@@ -350,28 +367,51 @@ struct ContentView: View {
         .ignoresSafeArea()
       }
 
-      VStack(spacing: 0) {
-        // Calculation display card (always visible, content changes based on scan state)
-        calculationDisplayCard
-          .padding(.horizontal, 16)
-          .padding(.top, 8)
-
-        // Additional content only in expanded mode
-        if showCalculatorContent {
+      if showCalculatorContent && usesWideSheetLayout {
+        // Wide sheet (iPhone Duo unfolded): Left (calc + tip) | Right (numpad)
+        HStack(spacing: 12) {
           VStack(spacing: 12) {
+            calculationDisplayCard
             tipControlCard
-              .layoutPriority(1)
-
-            numpadView
-              .frame(maxHeight: .infinity)
-              .layoutPriority(1)
           }
-          .padding(.horizontal, 16)
-          .padding(.bottom, 16)
-          .padding(.top, 12)
-          .transition(.move(edge: .bottom).combined(with: .opacity))
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+          numpadView
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
+        .transition(.opacity)
+      } else {
+        VStack(spacing: 0) {
+          // Calculation display card (always visible, content changes based on scan state)
+          calculationDisplayCard
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+
+          // Additional content only in expanded mode
+          if showCalculatorContent {
+            VStack(spacing: 12) {
+              tipControlCard
+                .layoutPriority(1)
+
+              numpadView
+                .frame(maxHeight: .infinity)
+                .layoutPriority(1)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+            .padding(.top, 12)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+          }
         }
       }
+    }
+    .onGeometryChange(for: CGFloat.self) { proxy in
+      proxy.size.width
+    } action: { width in
+      sheetWidth = width
     }
     .overlay {
       if showMoneyRain {
@@ -481,7 +521,7 @@ struct ContentView: View {
         .offset(x: 150, y: 200)
 
       GeometryReader { geo in
-        let isLandscape = geo.size.width > geo.size.height
+        let isWide = usesWideLayout(geo.size)
 
         VStack(spacing: 0) {
           // Toolbar
@@ -489,8 +529,8 @@ struct ContentView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
 
-          if isLandscape {
-            // Landscape: Left (calc + tip) | Right (numpad)
+          if isWide {
+            // Landscape or wide (iPhone Duo unfolded): Left (calc + tip) | Right (numpad)
             HStack(spacing: 12) {
               // Left side
               VStack(spacing: 12) {

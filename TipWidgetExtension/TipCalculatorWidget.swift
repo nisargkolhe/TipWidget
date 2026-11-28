@@ -24,9 +24,9 @@ enum ColorTheme: String, Codable, CaseIterable, Identifiable, AppEnum {
   case blush
   case graphite
 
-  static var typeDisplayRepresentation: TypeDisplayRepresentation = "Color Theme"
+  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Color Theme"
 
-  static var caseDisplayRepresentations: [ColorTheme: DisplayRepresentation] = [
+  static let caseDisplayRepresentations: [ColorTheme: DisplayRepresentation] = [
     .defaultTheme: "Default",
     .green: "Mint",
     .blue: "Ocean",
@@ -183,7 +183,8 @@ let defaultTipPresets: [ConfigurableTipPreset] = [
 ]
 
 // MARK: - Widget Data Manager
-class WidgetDataManager {
+// UserDefaults is thread-safe and `defaults` is immutable
+final class WidgetDataManager: @unchecked Sendable {
   static let shared = WidgetDataManager()
 
   private let defaults: UserDefaults?
@@ -326,8 +327,8 @@ extension Double {
 
 // MARK: - Widget Configuration Intent
 struct TipWidgetConfigurationIntent: WidgetConfigurationIntent {
-  static var title: LocalizedStringResource = "Configure Widget"
-  static var description = IntentDescription("Customize the widget appearance and tip presets")
+  static let title: LocalizedStringResource = "Configure Widget"
+  static let description = IntentDescription("Customize the widget appearance and tip presets")
 
   @Parameter(title: "Theme", default: .defaultTheme)
   var theme: ColorTheme
@@ -465,8 +466,8 @@ struct TipWidgetEntry: TimelineEntry {
 // MARK: - Numpad AppIntents
 
 struct AppendDigitIntent: AppIntent {
-  static var title: LocalizedStringResource = "Append Digit"
-  static var description = IntentDescription("Append a digit to the bill amount")
+  static let title: LocalizedStringResource = "Append Digit"
+  static let description = IntentDescription("Append a digit to the bill amount")
 
   @Parameter(title: "Digit")
   var digit: String
@@ -502,8 +503,8 @@ struct AppendDigitIntent: AppIntent {
 }
 
 struct AppendDecimalIntent: AppIntent {
-  static var title: LocalizedStringResource = "Append Decimal"
-  static var description = IntentDescription("Append a decimal point to the bill amount")
+  static let title: LocalizedStringResource = "Append Decimal"
+  static let description = IntentDescription("Append a decimal point to the bill amount")
 
   func perform() async throws -> some IntentResult {
     var current = WidgetDataManager.shared.billAmountString
@@ -525,8 +526,8 @@ struct AppendDecimalIntent: AppIntent {
 }
 
 struct DeleteDigitIntent: AppIntent {
-  static var title: LocalizedStringResource = "Delete Digit"
-  static var description = IntentDescription("Delete the last digit from the bill amount")
+  static let title: LocalizedStringResource = "Delete Digit"
+  static let description = IntentDescription("Delete the last digit from the bill amount")
 
   func perform() async throws -> some IntentResult {
     var current = WidgetDataManager.shared.billAmountString
@@ -541,8 +542,8 @@ struct DeleteDigitIntent: AppIntent {
 }
 
 struct ClearBillIntent: AppIntent {
-  static var title: LocalizedStringResource = "Clear Bill"
-  static var description = IntentDescription("Clear the current bill amount")
+  static let title: LocalizedStringResource = "Clear Bill"
+  static let description = IntentDescription("Clear the current bill amount")
 
   func perform() async throws -> some IntentResult {
     WidgetDataManager.shared.billAmountString = ""
@@ -551,8 +552,8 @@ struct ClearBillIntent: AppIntent {
 }
 
 struct SelectTipPresetIntent: AppIntent {
-  static var title: LocalizedStringResource = "Select Tip Preset"
-  static var description = IntentDescription("Select a tip preset")
+  static let title: LocalizedStringResource = "Select Tip Preset"
+  static let description = IntentDescription("Select a tip preset")
 
   @Parameter(title: "Preset ID")
   var presetId: Int
